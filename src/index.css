@@ -1,0 +1,199 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────
+   PARMER — Brand tokens
+   Palette: warm ink & bone, with claret as the single loud voice
+   and brass reserved for hairlines, rules and small marks.
+   ───────────────────────────────────────────────────────────── */
+@theme {
+  --color-coal: #0b0a08;
+  --color-ink: #14120f;
+  --color-char: #1e1a16;
+  --color-smoke: #2b2621;
+  --color-ash: #4a423a;
+
+  --color-bone: #f4efe6;
+  --color-parchment: #e7dfd0;
+  --color-sand: #d6cbb8;
+
+  --color-claret: #6e2639;
+  --color-claret-2: #8c3247;
+  --color-brass: #a98a4b;
+  --color-brass-2: #c9ad74;
+  --color-sage: #6c7863;
+
+  --font-display: "Fraunces", ui-serif, Georgia, "Times New Roman", serif;
+  --font-sans: "Jost", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --animate-marquee: marquee 46s linear infinite;
+  --animate-marquee-rev: marquee-rev 46s linear infinite;
+  --animate-kenburns: kenburns 22s ease-in-out infinite alternate;
+  --animate-shimmer: shimmer 2.2s ease-in-out infinite;
+  --animate-float: float 7s ease-in-out infinite;
+}
+
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes marquee-rev {
+  from { transform: translate3d(-50%, 0, 0); }
+  to   { transform: translate3d(0, 0, 0); }
+}
+@keyframes kenburns {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to   { transform: scale(1.12) translate3d(1.5%, -1.5%, 0); }
+}
+@keyframes shimmer {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* ── Base ─────────────────────────────────────────────────── */
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: var(--color-bone);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-weight: 350;
+    font-synthesis-weight: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+  ::selection {
+    background: var(--color-claret);
+    color: var(--color-bone);
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    /* Fraunces ships two expressive axes. Zeroing both gives the classical
+       cut we want for a dining room; the default is far too playful. */
+    font-variation-settings: "SOFT" 0, "WONK" 0;
+  }
+  /* Scrollbar — quiet, brand-coloured */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--color-parchment); }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-ash);
+    border: 3px solid var(--color-parchment);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: var(--color-claret); }
+}
+
+/* ── Brand utilities ──────────────────────────────────────── */
+@layer components {
+  /* Small caps label used above every section heading */
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+  }
+
+  /* Editorial display sizing */
+  .display-xl,
+  .display-lg,
+  .display-md {
+    font-family: var(--font-display);
+    font-variation-settings: "SOFT" 0, "WONK" 0;
+    font-weight: 400;
+  }
+  .display-xl {
+    font-size: clamp(2.6rem, 6.2vw, 5.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.028em;
+  }
+  .display-lg {
+    font-size: clamp(2.1rem, 4.6vw, 3.5rem);
+    line-height: 1.06;
+    letter-spacing: -0.024em;
+  }
+  .display-md {
+    font-size: clamp(1.6rem, 3vw, 2.3rem);
+    line-height: 1.14;
+    letter-spacing: -0.018em;
+  }
+
+  /* Leader dots for menu listings */
+  .leader {
+    flex: 1 1 auto;
+    align-self: flex-end;
+    height: 0;
+    margin: 0 0.9rem 0.42rem;
+    border-bottom: 1px dotted currentColor;
+    opacity: 0.32;
+  }
+
+  /* Understated film grain — keeps flat colour from looking synthetic */
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.55;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.32'/%3E%3C/svg%3E");
+  }
+
+  /* Link with a rule that draws itself in from the left */
+  .link-rule {
+    position: relative;
+    display: inline-block;
+  }
+  .link-rule::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -3px;
+    height: 1px;
+    width: 100%;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .link-rule:hover::after,
+  .link-rule[data-active="true"]::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  .hairline-t { border-top: 1px solid color-mix(in oklab, currentColor 18%, transparent); }
+  .hairline-b { border-bottom: 1px solid color-mix(in oklab, currentColor 18%, transparent); }
+}
+
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+  .text-pretty { text-wrap: pretty; }
+  .mask-fade-x {
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  }
+  .writing-vertical {
+    writing-mode: vertical-rl;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
