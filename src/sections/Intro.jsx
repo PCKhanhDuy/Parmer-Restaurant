@@ -4,8 +4,12 @@ import { Figure } from "../components/Figure";
 import { Button, Eyebrow, Ornament } from "../components/UI";
 import { Reveal, RevealGroup, RevealItem } from "../components/Reveal";
 import { img, site } from "../data/site";
+import { intro as copy } from "../data/copy";
+import { ui } from "../data/copy";
+import { useT } from "../lib/i18n";
 
 export default function Intro() {
+  const t = useT();
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   // Both plates stay in normal flow — only their contents drift, so the
@@ -37,26 +41,17 @@ export default function Intro() {
           <div className="order-1 lg:order-2 lg:col-span-6">
             <div className="text-claret">
               <Reveal as="div">
-                <Eyebrow>Since {site.established}</Eyebrow>
+                <Eyebrow>{t(copy.eyebrow)}</Eyebrow>
               </Reveal>
             </div>
 
             <Reveal as="h2" delay={0.05} className="display-lg mt-5 max-w-xl text-balance">
-              We buy well, cook over fire, and get out of the way.
+              {t(copy.title)}
             </Reveal>
 
             <Reveal as="div" delay={0.12} className="mt-7 max-w-xl space-y-5 text-ink/70">
-              <p className="text-pretty leading-relaxed">
-                Parmer began as sixteen seats and one grill in a shophouse on Nguyễn Huệ.
-                A decade on the grill is unchanged and the room has grown to forty-eight —
-                still one seating, still one menu, still cooked by the people whose names
-                are painted by the door.
-              </p>
-              <p className="text-pretty leading-relaxed">
-                Vegetables come down the mountain from our farm at Đơn Dương on Tuesday
-                mornings. Fish arrives whole and is aged on the bone. Nothing leaves the
-                pass that the kitchen would not happily eat standing up.
-              </p>
+              <p className="text-pretty leading-relaxed">{t(copy.paraOne)}</p>
+              <p className="text-pretty leading-relaxed">{t(copy.paraTwo)}</p>
             </Reveal>
 
             <Reveal as="div" delay={0.18} className="mt-8">
@@ -67,7 +62,7 @@ export default function Intro() {
                 Minh Parmer
               </p>
               <p className="mt-3.5 text-[0.65rem] uppercase tracking-[0.24em] text-ink/50">
-                Chef — Proprietor
+                {t(ui.chefProprietor)}
               </p>
             </Reveal>
 
@@ -75,10 +70,10 @@ export default function Intro() {
 
             <RevealGroup className="mt-8 grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-4">
               {site.stats.map((stat) => (
-                <RevealItem key={stat.label}>
+                <RevealItem key={stat.value}>
                   <p className="font-display text-3xl text-claret">{stat.value}</p>
                   <p className="mt-2 text-[0.66rem] uppercase leading-relaxed tracking-[0.14em] text-ink/50">
-                    {stat.label}
+                    {t(stat.label)}
                   </p>
                 </RevealItem>
               ))}
@@ -86,7 +81,7 @@ export default function Intro() {
 
             <Reveal delay={0.1} className="mt-10">
               <Button to="/story" variant="outlineDark">
-                Read our story
+                {t(copy.readStory)}
               </Button>
             </Reveal>
           </div>

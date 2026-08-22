@@ -1,13 +1,16 @@
 import { img, origin, site } from "../data/site";
+import { pick } from "./i18n";
 
 /**
  * schema.org payloads. Google reads these to build the rich result for a
  * restaurant — hours, price range, reservation action, menu.
  *
- * Keep them driven off src/data so the markup can never drift from the copy.
+ * Every builder takes a locale, because the source data is bilingual and
+ * structured data must be flat strings in the language of the page.
  */
 
-// "Tuesday — Thursday" -> ["Tuesday","Wednesday","Thursday"]
+// "Tuesday — Thursday" -> ["Tuesday","Wednesday","Thursday"]. Only the English
+// spelling is parsed: schema.org dayOfWeek values are English by definition.
 const WEEK = [
   "Monday",
   "Tuesday",
@@ -29,14 +32,14 @@ function expandDays(label) {
 
 function openingHours() {
   return site.hours
-    .filter((entry) => entry.service !== "Closed")
+    .filter((entry) => pick(entry.service, "en") !== "Closed")
     .flatMap((entry) =>
       // "11:30 — 14:30 · 18:00 — 00:00" is two separate service windows.
       entry.time.split("·").map((window) => {
         const [opens, closes] = window.split("—").map((part) => part.trim());
         return {
           "@type": "OpeningHoursSpecification",
-          dayOfWeek: expandDays(entry.days),
+          dayOfWeek: expandDays(pick(entry.days, "en")),
           opens,
           closes,
         };
@@ -44,61 +47,63 @@ function openingHours() {
     );
 }
 
-export const restaurantSchema = {
-  "@context": "https://schema.org",
-  "@type": "Restaurant",
-  "@id": `${origin}/#restaurant`,
-  name: site.fullName,
-  description: site.intro,
-  url: origin,
-  image: [img.heroRoom, img.diningRoom, img.dishBeef],
-  telephone: site.contact.phone,
-  email: site.contact.reservations,
-  priceRange: "$$$$",
-  servesCuisine: ["Vietnamese", "French", "Contemporary"],
-  currenciesAccepted: "VND",
-  paymentAccepted: "Cash, Credit Card",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: site.address.line1,
-    addressLocality: "Ho Chi Minh City",
-    addressRegion: "District 1",
-    addressCountry: "VN",
-  },
-  geo: { "@type": "GeoCoordinates", latitude: 10.7743, longitude: 106.7038 },
-  openingHoursSpecification: openingHours(),
-  acceptsReservations: `${origin}/reservations`,
-  hasMenu: `${origin}/menu`,
-  sameAs: site.social.map((channel) => channel.href),
-  potentialAction: {
-    "@type": "ReserveAction",
-    target: {
-      "@type": "EntryPoint",
-      urlTemplate: `${origin}/reservations`,
-      inLanguage: "en",
-      actionPlatform: [
-        "http://schema.org/DesktopWebPlatform",
-        "http://schema.org/MobileWebPlatform",
-      ],
+export function restaurantSchema(locale) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    "@id": `${origin}/#restaurant`,
+    name: site.fullName,
+    description: pick(site.intro, locale),
+    url: origin,
+    image: [img.heroRoom, img.diningRoom, img.dishBeef],
+    telephone: site.contact.phone,
+    email: site.contact.reservations,
+    priceRange: "$$$$",
+    servesCuisine: ["Vietnamese", "French", "Contemporary"],
+    currenciesAccepted: "VND",
+    paymentAccepted: "Cash, Credit Card",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: site.address.line1,
+      addressLocality: "Ho Chi Minh City",
+      addressRegion: "District 1",
+      addressCountry: "VN",
     },
-    result: { "@type": "FoodEstablishmentReservation", name: "Table reservation" },
-  },
-};
+    geo: { "@type": "GeoCoordinates", latitude: 10.7743, longitude: 106.7038 },
+    openingHoursSpecification: openingHours(),
+    acceptsReservations: `${origin}/reservations`,
+    hasMenu: `${origin}/menu`,
+    sameAs: site.social.map((channel) => channel.href),
+    potentialAction: {
+      "@type": "ReserveAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${origin}/reservations`,
+        inLanguage: locale,
+        actionPlatform: [
+          "http://schema.org/DesktopWebPlatform",
+          "http://schema.org/MobileWebPlatform",
+        ],
+      },
+      result: { "@type": "FoodEstablishmentReservation", name: "Table reservation" },
+    },
+  };
+}
 
-export function menuSchema(categories, tasting) {
+export function menuSchema(categories, tasting, locale) {
   return {
     "@context": "https://schema.org",
     "@type": "Menu",
     name: `The card at ${site.fullName}`,
     url: `${origin}/menu`,
-    inLanguage: "en",
+    inLanguage: locale,
     hasMenuSection: [
       ...(tasting
         ? [
             {
               "@type": "MenuSection",
-              name: tasting.name,
-              description: tasting.description,
+              name: pick(tasting.name, locale),
+              description: pick(tasting.description, locale),
               offers: {
                 "@type": "Offer",
                 price: tasting.price * 1000,
@@ -109,12 +114,12 @@ export function menuSchema(categories, tasting) {
         : []),
       ...categories.map((category) => ({
         "@type": "MenuSection",
-        name: category.name,
-        description: category.description,
+        name: pick(category.name, locale),
+        description: pick(category.description, locale),
         hasMenuItem: category.items.map((item) => ({
           "@type": "MenuItem",
-          name: item.name,
-          description: item.description,
+          name: pick(item.name, locale),
+          description: pick(item.description, locale),
           offers: {
             "@type": "Offer",
             price: item.price * 1000,
@@ -126,26 +131,26 @@ export function menuSchema(categories, tasting) {
   };
 }
 
-export function faqSchema(entries) {
+export function faqSchema(entries, locale) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
     mainEntity: entries.map((entry) => ({
       "@type": "Question",
-      name: entry.q,
-      acceptedAnswer: { "@type": "Answer", text: entry.a },
+      name: pick(entry.q, locale),
+      acceptedAnswer: { "@type": "Answer", text: pick(entry.a, locale) },
     })),
   };
 }
 
-export function breadcrumbSchema(trail) {
+export function breadcrumbSchema(trail, locale) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: trail.map((entry, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      name: entry.name,
+      name: pick(entry.name, locale),
       item: `${origin}${entry.path}`,
     })),
   };

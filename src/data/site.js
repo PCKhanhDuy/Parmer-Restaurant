@@ -1,18 +1,31 @@
-// Single source of truth for brand facts. Anything shown in more than one
-// place lives here so a copy change never means hunting through components.
+// Single source of truth for brand facts.
+//
+// Anything a reader sees is written as { en, vi } and resolved by `t()` from
+// src/lib/i18n.jsx. Plain strings (phone numbers, prices, proper nouns) stay
+// as they are — `t()` passes them straight through.
 
 export const site = {
   name: "Parmer",
   fullName: "Parmer Restaurants",
-  tagline: "Modern fine dining, Saigon",
   established: 2014,
-  intro:
-    "A forty-eight seat dining room where Vietnamese produce is treated with French discipline — and nothing leaves the pass that the kitchen would not eat itself.",
+
+  tagline: {
+    en: "Modern fine dining, Saigon",
+    vi: "Fine dining đương đại, Sài Gòn",
+  },
+
+  intro: {
+    en: "A forty-eight seat dining room where Vietnamese produce is treated with French discipline — and nothing leaves the pass that the kitchen would not eat itself.",
+    vi: "Bốn mươi tám chỗ ngồi, nơi nguyên liệu Việt được xử lý bằng kỷ luật Pháp — và không món nào rời bếp nếu chính người nấu không muốn ăn nó.",
+  },
 
   address: {
-    line1: "17 Ð. Nguyễn Huệ, Bến Nghé",
-    line2: "District 1, Hồ Chí Minh City",
-    country: "Việt Nam",
+    line1: "17 Đ. Nguyễn Huệ, Bến Nghé",
+    line2: {
+      en: "District 1, Hồ Chí Minh City",
+      vi: "Quận 1, TP. Hồ Chí Minh",
+    },
+    country: { en: "Việt Nam", vi: "Việt Nam" },
     mapsQuery: "17 Nguyen Hue, District 1, Ho Chi Minh City",
   },
 
@@ -24,10 +37,26 @@ export const site = {
   },
 
   hours: [
-    { days: "Tuesday — Thursday", service: "Dinner", time: "18:00 — 23:00" },
-    { days: "Friday — Saturday", service: "Lunch & Dinner", time: "11:30 — 14:30 · 18:00 — 00:00" },
-    { days: "Sunday", service: "Long Lunch", time: "11:30 — 16:00" },
-    { days: "Monday", service: "Closed", time: "—" },
+    {
+      days: { en: "Tuesday — Thursday", vi: "Thứ Ba — Thứ Năm" },
+      service: { en: "Dinner", vi: "Bữa tối" },
+      time: "18:00 — 23:00",
+    },
+    {
+      days: { en: "Friday — Saturday", vi: "Thứ Sáu — Thứ Bảy" },
+      service: { en: "Lunch & Dinner", vi: "Bữa trưa & bữa tối" },
+      time: "11:30 — 14:30 · 18:00 — 00:00",
+    },
+    {
+      days: { en: "Sunday", vi: "Chủ Nhật" },
+      service: { en: "Long Lunch", vi: "Bữa trưa dài" },
+      time: "11:30 — 16:00",
+    },
+    {
+      days: { en: "Monday", vi: "Thứ Hai" },
+      service: { en: "Closed", vi: "Nghỉ" },
+      time: "—",
+    },
   ],
 
   social: [
@@ -37,10 +66,10 @@ export const site = {
   ],
 
   stats: [
-    { value: "2014", label: "Opened" },
-    { value: "48", label: "Seats" },
-    { value: "7", label: "Courses" },
-    { value: "320", label: "Labels" },
+    { value: "2014", label: { en: "Opened", vi: "Khai trương" } },
+    { value: "48", label: { en: "Seats", vi: "Chỗ ngồi" } },
+    { value: "7", label: { en: "Courses", vi: "Món" } },
+    { value: "320", label: { en: "Labels", vi: "Nhãn rượu" } },
   ],
 
   press: [
@@ -53,19 +82,17 @@ export const site = {
 };
 
 export const nav = [
-  { label: "Menu", to: "/menu" },
-  { label: "Private Dining", to: "/private-dining" },
-  { label: "Gallery", to: "/gallery" },
-  { label: "Our Story", to: "/story" },
-  { label: "Contact", to: "/contact" },
+  { label: { en: "Menu", vi: "Thực đơn" }, to: "/menu" },
+  { label: { en: "Private Dining", vi: "Tiệc riêng" }, to: "/private-dining" },
+  { label: { en: "Gallery", vi: "Hình ảnh" }, to: "/gallery" },
+  { label: { en: "Our Story", vi: "Câu chuyện" }, to: "/story" },
+  { label: { en: "Contact", vi: "Liên hệ" }, to: "/contact" },
 ];
 
 // Canonical origin — used by the sitemap, JSON-LD and og:url. Change once here
 // when the real domain is pointed at the build.
 export const origin = "https://parmer.restaurant";
 
-// Unsplash IDs are kept in one list so swapping in real photography later is
-// a single-file change (and every consumer already handles a failed load).
 function u(id, width = 1400) {
   return `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${width}&q=80`;
 }

@@ -15,6 +15,14 @@ export function formatPrice(value) {
   return new Intl.NumberFormat("en-US").format(value);
 }
 
+// Set by <I18nProvider>. Kept module-level so every existing formatLongDate
+// call site follows the language without having to pass it in.
+let dateLocale = "en-GB";
+
+export function setDateLocale(tag) {
+  dateLocale = tag || "en-GB";
+}
+
 export function toISODate(date) {
   const d = new Date(date);
   const offset = d.getTimezoneOffset();
@@ -29,7 +37,7 @@ export function addDays(date, days) {
 
 export function formatLongDate(isoDate) {
   if (!isoDate) return "";
-  return new Date(`${isoDate}T12:00:00`).toLocaleDateString("en-GB", {
+  return new Date(`${isoDate}T12:00:00`).toLocaleDateString(dateLocale, {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -39,7 +47,7 @@ export function formatLongDate(isoDate) {
 
 export function formatShortDate(isoDate) {
   if (!isoDate) return "";
-  return new Date(`${isoDate}T12:00:00`).toLocaleDateString("en-GB", {
+  return new Date(`${isoDate}T12:00:00`).toLocaleDateString(dateLocale, {
     weekday: "short",
     day: "numeric",
     month: "short",

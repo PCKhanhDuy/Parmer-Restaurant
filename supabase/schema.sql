@@ -169,3 +169,57 @@ select
     'Sweet — two plates and a pot of tea'
   ]
 where not exists (select 1 from public.tasting_menus);
+
+-- ── Managing a booking without exposing the book ───────────────────────────
+--  `reservations` deliberately has no select policy. These two security-definer
+--  functions are the only way a guest reaches their own row, and both demand
+--  the reference AND the email that made it.
+
+create or replace function public.lookup_reservation(p_reference text, p_email text)
+returns table (
+  reference   text,
+  date        date,
+  "time"      time,
+  service     text,
+  party_size  int,
+  seating     text,
+  occasion    text,
+  first_name  text,
+  status      text
+)
+language sql
+security definer
+set search_path = public
+as $$
+  select r.reference, r.date, r."time", r.service, r.party_size,
+         r.seating, r.occasion, r.first_name, r.status
+  from public.reservations r
+  where upper(r.reference) = upper(p_reference)
+    and lower(r.email) = lower(p_email)
+  limit 1;
+$$;
+
+create or replace function public.cancel_reservation(p_reference text, p_email text)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  hit int;
+begin
+  update public.reservations
+     set status = 'cancelled'
+   where upper(reference) = upper(p_reference)
+     and lower(email) = lower(p_email)
+     and status in ('pending', 'confirmed')
+     and date >= current_date;
+  get diagnostics hit = row_count;
+  return hit > 0;
+end;
+$$;
+
+revoke all on function public.lookup_reservation(text, text) from public;
+revoke all on function public.cancel_reservation(text, text) from public;
+grant execute on function public.lookup_reservation(text, text) to anon, authenticated;
+grant execute on function public.cancel_reservation(text, text) to anon, authenticated;

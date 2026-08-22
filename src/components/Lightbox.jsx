@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useScrollLock } from "../lib/utils";
+import { galleryPage as copy } from "../data/copyPages";
+import { useT } from "../lib/i18n";
 import { EASE } from "../lib/motion";
 
 /**
@@ -11,6 +13,7 @@ import { EASE } from "../lib/motion";
  * decide what "next" means after a filter change.
  */
 export default function Lightbox({ items, index, onClose, onIndex }) {
+  const t = useT();
   const open = index !== null && index >= 0 && index < items.length;
   const closeRef = useRef(null);
 
@@ -46,7 +49,7 @@ export default function Lightbox({ items, index, onClose, onIndex }) {
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label={item.caption || "Photograph"}
+          aria-label={t(item.caption) || t(copy.photograph)}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -65,7 +68,7 @@ export default function Lightbox({ items, index, onClose, onIndex }) {
               ref={closeRef}
               type="button"
               onClick={onClose}
-              aria-label="Close viewer"
+              aria-label={t(copy.closeViewer)}
               className="grid h-11 w-11 place-items-center border border-bone/20 text-bone/70 transition-colors hover:border-bone/60 hover:text-bone focus:outline-none focus-visible:border-brass-2"
             >
               <X className="h-5 w-5" strokeWidth={1.3} />
@@ -87,12 +90,12 @@ export default function Lightbox({ items, index, onClose, onIndex }) {
               >
                 <img
                   src={item.src}
-                  alt={item.caption || ""}
+                  alt={t(item.caption) || ""}
                   className="max-h-[72svh] w-auto max-w-full object-contain"
                 />
                 {item.caption && (
                   <figcaption className="mt-6 max-w-lg text-center text-sm leading-relaxed text-bone/60">
-                    {item.caption}
+                    {t(item.caption)}
                   </figcaption>
                 )}
               </motion.figure>
@@ -111,7 +114,7 @@ export default function Lightbox({ items, index, onClose, onIndex }) {
                 key={thumb.src + thumbIndex}
                 type="button"
                 onClick={() => onIndex(thumbIndex)}
-                aria-label={`View image ${thumbIndex + 1}`}
+                aria-label={`${t(copy.viewImage)} ${thumbIndex + 1}`}
                 aria-current={thumbIndex === index}
                 className={`h-14 w-20 shrink-0 overflow-hidden border transition-opacity ${
                   thumbIndex === index
@@ -130,6 +133,7 @@ export default function Lightbox({ items, index, onClose, onIndex }) {
 }
 
 function Arrow({ side, onClick }) {
+  const t = useT();
   const Icon = side === "left" ? ChevronLeft : ChevronRight;
   return (
     <button
@@ -138,7 +142,7 @@ function Arrow({ side, onClick }) {
         event.stopPropagation();
         onClick();
       }}
-      aria-label={side === "left" ? "Previous image" : "Next image"}
+      aria-label={t(side === "left" ? copy.previous : copy.next)}
       className={`absolute top-1/2 hidden h-12 w-12 -translate-y-1/2 place-items-center border border-bone/20 text-bone/70 transition-colors hover:border-bone/60 hover:text-bone focus:outline-none focus-visible:border-brass-2 sm:grid ${
         side === "left" ? "left-3" : "right-3"
       }`}

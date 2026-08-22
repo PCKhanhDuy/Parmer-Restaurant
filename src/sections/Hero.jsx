@@ -5,11 +5,14 @@ import { ArrowRight } from "lucide-react";
 import { Figure } from "../components/Figure";
 import { Button, Eyebrow } from "../components/UI";
 import { img, site } from "../data/site";
+import { hero as copy, ui } from "../data/copy";
+import { useT } from "../lib/i18n";
 import { servicesForDate, SERVICES } from "../lib/api";
 import { addDays, toISODate } from "../lib/utils";
 import { EASE } from "../lib/motion";
 
 export default function Hero() {
+  const t = useT();
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const imageY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
@@ -40,7 +43,7 @@ export default function Hero() {
       <div className="pointer-events-none absolute right-8 top-1/2 hidden -translate-y-1/2 flex-col items-center gap-6 xl:flex">
         <span className="h-20 w-px bg-bone/20" />
         <span className="writing-vertical text-[0.58rem] uppercase tracking-[0.4em] text-bone/55">
-          Est. MMXIV
+          {t(copy.established)}
         </span>
         <span className="h-20 w-px bg-bone/20" />
       </div>
@@ -57,13 +60,15 @@ export default function Hero() {
               transition={{ duration: 0.9, ease: EASE, delay: 0.35 }}
               className="text-brass-2"
             >
-              <Eyebrow>District 1, Saigon — Est. {site.established}</Eyebrow>
+              <Eyebrow>{t(copy.eyebrow)}</Eyebrow>
             </motion.div>
 
             <h1 className="display-xl mt-7 text-balance sm:mt-9">
-              <MaskLine delay={0.45}>A room built</MaskLine>
+              <MaskLine delay={0.45}>{t(copy.lineOne)}</MaskLine>
               <MaskLine delay={0.56}>
-                for <em className="font-light italic text-brass-2">long</em> evenings
+                {t(copy.lineTwoBefore)}
+                <em className="font-light italic text-brass-2">{t(copy.lineTwoAccent)}</em>
+                {t(copy.lineTwoAfter)}
               </MaskLine>
             </h1>
 
@@ -73,7 +78,7 @@ export default function Hero() {
               transition={{ duration: 1, ease: EASE, delay: 0.82 }}
               className="mt-7 max-w-md text-pretty text-[0.95rem] leading-relaxed text-bone/70 sm:mt-9 sm:text-base"
             >
-              {site.intro}
+              {t(site.intro)}
             </motion.p>
 
             <motion.div
@@ -83,14 +88,14 @@ export default function Hero() {
               className="mt-9 flex flex-col gap-3 sm:mt-11 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
             >
               <Button to="/reservations" variant="bone">
-                Reserve a table
+                {t(ui.reserveTable)}
                 <ArrowRight
                   className="h-3.5 w-3.5 transition-transform duration-500 group-hover/btn:translate-x-1"
                   strokeWidth={1.5}
                 />
               </Button>
               <Button to="/menu" variant="outlineLight">
-                See the menu
+                {t(ui.seeMenu)}
               </Button>
             </motion.div>
           </div>
@@ -124,6 +129,7 @@ function MaskLine({ children, delay }) {
  * booking page anyway and was eating half a phone screen.
  */
 function QuickReserve() {
+  const t = useT();
   const navigate = useNavigate();
   const tomorrow = toISODate(addDays(new Date(), 1));
   const [date, setDate] = useState(tomorrow);
@@ -149,7 +155,7 @@ function QuickReserve() {
       className="relative z-10 shrink-0 border-t border-bone/15 bg-ink/60 backdrop-blur-md"
     >
       <div className="mx-auto grid max-w-[1440px] grid-cols-2 items-stretch px-5 sm:px-8 lg:grid-cols-[1fr_0.8fr_0.9fr_auto] lg:px-12">
-        <Field label="Date">
+        <Field label={t(copy.quickDate)}>
           <input
             type="date"
             value={date}
@@ -160,7 +166,7 @@ function QuickReserve() {
           />
         </Field>
 
-        <Field label="Guests" className="border-r-0 lg:border-r">
+        <Field label={t(copy.quickGuests)} className="border-r-0 lg:border-r">
           <select
             value={partySize}
             onChange={(event) => setPartySize(event.target.value)}
@@ -168,17 +174,17 @@ function QuickReserve() {
           >
             {[1, 2, 3, 4, 5, 6, 7, 8].map((count) => (
               <option key={count} value={count} className="bg-ink">
-                {count} {count === 1 ? "guest" : "guests"}
+                {count} {t(count === 1 ? ui.guest : ui.guests)}
               </option>
             ))}
             <option value="9" className="bg-ink">
-              9+ — enquire
+              {t(copy.quickEnquire)}
             </option>
           </select>
         </Field>
 
         <Field
-          label={available.length === 0 ? "Closed on Mondays" : "Service"}
+          label={t(available.length === 0 ? copy.quickClosed : copy.quickService)}
           className="hidden lg:flex"
         >
           <select
@@ -190,7 +196,7 @@ function QuickReserve() {
             {available.length === 0 && <option className="bg-ink">—</option>}
             {available.map((key) => (
               <option key={key} value={key} className="bg-ink">
-                {SERVICES[key].label}
+                {t(SERVICES[key].label)}
               </option>
             ))}
           </select>
@@ -204,7 +210,7 @@ function QuickReserve() {
             disabled={available.length === 0}
             className="py-3.5 lg:px-10"
           >
-            Find a table
+            {t(copy.quickSubmit)}
             <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
           </Button>
         </div>

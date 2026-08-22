@@ -18,26 +18,30 @@ import {
   toISODate,
 } from "../lib/utils";
 import { usePageMeta } from "../lib/usePageMeta";
+import { meta, ui } from "../data/copy";
+import { privateDining as copy } from "../data/copyPages";
+import { useI18n, useT } from "../lib/i18n";
 
 export default function PrivateDining() {
-  usePageMeta(
-    "Private Dining & Events — Parmer Restaurants",
-    "Salon Parmer, the cellar table, or the whole forty-eight-seat room. Private dining and event hire in District 1, Saigon.",
-    { image: img.privateRoom, path: "/private-dining", jsonLd: faqSchema(privateFaqs) }
-  );
+  const { t, locale } = useI18n();
+  usePageMeta(t(meta.privateDining.title), t(meta.privateDining.description), {
+    image: img.privateRoom,
+    path: "/private-dining",
+    jsonLd: faqSchema(privateFaqs, locale),
+  });
 
   return (
     <>
       <PageHeader
-        eyebrow="Private dining & events"
-        title="Take the room for the night"
-        lead="Three ways to have Parmer to yourself — a private salon, one table underground, or the whole forty-eight seats with the door closed behind you."
+        eyebrow={t(copy.eyebrow)}
+        title={t(copy.title)}
+        lead={t(copy.lead)}
         image={img.privateRoom}
         meta={[
-          { label: "Seated", value: "Up to 48" },
-          { label: "Standing", value: "Up to 80" },
-          { label: "Spaces", value: "Three" },
-          { label: "Notice", value: "3 weeks" },
+          { label: t(copy.metaSeated), value: t(copy.metaSeatedValue) },
+          { label: t(copy.metaStanding), value: t(copy.metaStandingValue) },
+          { label: t(copy.metaSpaces), value: t(copy.metaSpacesValue) },
+          { label: t(copy.metaNotice), value: t(copy.metaNoticeValue) },
         ]}
       />
 
@@ -51,12 +55,11 @@ export default function PrivateDining() {
           <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
             <div className="lg:col-span-4">
               <div className="text-claret">
-                <Eyebrow>The practical part</Eyebrow>
+                <Eyebrow>{t(copy.faqEyebrow)}</Eyebrow>
               </div>
-              <h2 className="display-md mt-6">Before you enquire</h2>
+              <h2 className="display-md mt-6">{t(copy.faqTitle)}</h2>
               <p className="mt-6 max-w-sm text-sm leading-relaxed text-ink/65">
-                Anything not covered here, telephone the restaurant and ask for Vy —
-                she runs every event in the building.
+                {t(copy.faqLead)}
               </p>
               <a
                 href={`tel:${site.contact.phoneHref}`}
@@ -80,18 +83,20 @@ export default function PrivateDining() {
 /* ── Formats ────────────────────────────────────────────────────────────── */
 
 function Formats() {
+  const t = useT();
+
   return (
     <section className="grain bg-char py-16 text-bone sm:py-20">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <RevealGroup gap={0.08} className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {eventFormats.map((format, index) => (
-            <RevealItem key={format.name}>
+            <RevealItem key={format.id}>
               <span className="font-display text-sm tracking-[0.2em] text-brass-2">
                 {String(index + 1).padStart(2, "0")}
               </span>
-              <h2 className="mt-4 font-display text-2xl">{format.name}</h2>
+              <h2 className="mt-4 font-display text-2xl">{t(format.name)}</h2>
               <p className="mt-3 text-pretty text-sm leading-relaxed text-bone/60">
-                {format.detail}
+                {t(format.detail)}
               </p>
             </RevealItem>
           ))}
@@ -104,13 +109,15 @@ function Formats() {
 /* ── Spaces ─────────────────────────────────────────────────────────────── */
 
 function Spaces() {
+  const t = useT();
+
   return (
     <section className="bg-bone py-20 sm:py-24 lg:py-28">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <SectionHeading
-          eyebrow="Three rooms"
-          title="Pick the one that fits the evening"
-          lead="Every space is cooked for by the same kitchen and the same hearth. What changes is how many of you there are and how private you want to be."
+          eyebrow={t(copy.roomsEyebrow)}
+          title={t(copy.roomsTitle)}
+          lead={t(copy.roomsLead)}
         />
 
         <div className="mt-14 space-y-20 lg:mt-20 lg:space-y-28">
@@ -125,29 +132,29 @@ function Spaces() {
                   index % 2 === 1 && "lg:order-2"
                 )}
               >
-                <Figure src={space.image} alt={space.name} ratio="4/3" zoomOnHover />
+                <Figure src={space.image} alt={t(space.name)} ratio="4/3" zoomOnHover />
               </div>
 
               <div className={cx("lg:col-span-6", index % 2 === 1 && "lg:order-1")}>
                 {/* The one-liner reads as a subhead, not as a letterspaced
                     eyebrow — a full sentence in caps is unreadable. */}
                 <p className="eyebrow text-claret">
-                  Room {String(index + 1).padStart(2, "0")}
+                  {t(copy.room)} {String(index + 1).padStart(2, "0")}
                 </p>
-                <h3 className="display-md mt-5">{space.name}</h3>
-                <p className="mt-3 font-display text-lg italic text-ink/55">{space.lead}</p>
+                <h3 className="display-md mt-5">{t(space.name)}</h3>
+                <p className="mt-3 font-display text-lg italic text-ink/55">{t(space.lead)}</p>
                 <p className="mt-5 max-w-lg text-pretty leading-relaxed text-ink/70">
-                  {space.description}
+                  {t(space.description)}
                 </p>
 
                 <dl className="mt-8 grid grid-cols-2 gap-6 border-y border-ink/12 py-6 sm:grid-cols-3">
-                  <Stat label="Seated" value={space.seated} />
-                  <Stat label="Standing" value={space.standing} />
-                  <Stat label="Minimum spend" value={space.minimum} suffix="K" />
+                  <Stat label={t(copy.statSeated)} value={t(space.seated)} />
+                  <Stat label={t(copy.statStanding)} value={t(space.standing)} />
+                  <Stat label={t(copy.statMinimum)} value={space.minimum} suffix="K" />
                 </dl>
 
                 <ul className="mt-7 space-y-2.5">
-                  {space.includes.map((line) => (
+                  {t(space.includes).map((line) => (
                     <li key={line} className="flex items-start gap-3 text-sm text-ink/65">
                       <Check
                         className="mt-0.5 h-3.5 w-3.5 shrink-0 text-claret"
@@ -160,7 +167,7 @@ function Spaces() {
 
                 <div className="mt-9">
                   <Button href="#enquire" variant="outlineDark">
-                    Enquire about {space.name}
+                    {t(copy.enquireAbout)} {t(space.name)}
                   </Button>
                 </div>
               </div>
@@ -189,33 +196,35 @@ function Stat({ label, value, suffix }) {
 /* ── Menus ──────────────────────────────────────────────────────────────── */
 
 function Menus() {
+  const t = useT();
+
   return (
     <section className="bg-parchment py-20 sm:py-24 lg:py-28">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <SectionHeading
-          eyebrow="What you eat"
-          title="Three starting points"
-          lead="None of these is fixed. Tell us the occasion and the kitchen drafts something within three days — these are simply the shapes most evenings settle into."
+          eyebrow={t(copy.menusEyebrow)}
+          title={t(copy.menusTitle)}
+          lead={t(copy.menusLead)}
         />
 
         <RevealGroup gap={0.1} className="mt-14 grid gap-6 md:grid-cols-3 lg:mt-20">
           {eventMenus.map((menu) => (
             <RevealItem
-              key={menu.name}
+              key={menu.id}
               className="flex flex-col border border-ink/12 bg-bone/50 p-8"
             >
               <p className="text-[0.6rem] uppercase tracking-[0.24em] text-claret">
-                {menu.courses}
+                {t(menu.courses)}
               </p>
-              <h3 className="mt-4 font-display text-2xl">{menu.name}</h3>
+              <h3 className="mt-4 font-display text-2xl">{t(menu.name)}</h3>
               <p className="mt-4 flex-1 text-pretty text-sm leading-relaxed text-ink/65">
-                {menu.note}
+                {t(menu.note)}
               </p>
               <p className="mt-7 border-t border-ink/12 pt-5 font-display text-3xl">
                 {formatPrice(menu.price)}
                 <span className="ml-1.5 align-super text-xs text-ink/40">K</span>
                 <span className="ml-2 align-baseline text-[0.6rem] uppercase tracking-[0.2em] text-ink/40">
-                  per guest
+                  {t(ui.perGuest)}
                 </span>
               </p>
             </RevealItem>
@@ -225,8 +234,7 @@ function Menus() {
         <Ornament className="mt-14" />
 
         <p className="mt-8 max-w-2xl text-[0.7rem] uppercase leading-relaxed tracking-[0.16em] text-ink/40">
-          Prices in thousands of VND per guest, before a 5% service charge and VAT.
-          Minimum spends are food and beverage, never a hire fee.
+          {t(copy.menusNote)}
         </p>
       </div>
     </section>
@@ -237,15 +245,22 @@ function Menus() {
 
 const GUEST_BANDS = ["2 — 8", "9 — 22", "23 — 48", "48+"];
 
+// The enquiry email is read by staff in English, so resolve the slug there.
+const spaceName = (slug) =>
+  privateSpaces.find((space) => space.slug === slug)?.name.en ?? slug;
+const formatName = (id) =>
+  eventFormats.find((format) => format.id === id)?.name.en ?? id;
+
 function Enquiry() {
+  const t = useT();
   const [values, setValues] = useState({
     name: "",
     email: "",
     phone: "",
     date: toISODate(addDays(new Date(), 28)),
     guests: GUEST_BANDS[1],
-    space: privateSpaces[0].name,
-    format: eventFormats[0].name,
+    space: privateSpaces[0].slug,
+    format: eventFormats[0].id,
     message: "",
   });
   const [errors, setErrors] = useState({});
@@ -256,9 +271,9 @@ function Enquiry() {
   async function onSubmit(event) {
     event.preventDefault();
     const next = {};
-    if (!values.name.trim()) next.name = "Required";
-    if (!emailPattern.test(values.email)) next.email = "Enter a valid email address";
-    if (!phonePattern.test(values.phone)) next.phone = "Enter a contactable number";
+    if (!values.name.trim()) next.name = ui.required;
+    if (!emailPattern.test(values.email)) next.email = ui.invalidEmail;
+    if (!phonePattern.test(values.phone)) next.phone = ui.invalidPhone;
     setErrors(next);
     if (Object.keys(next).length) return;
 
@@ -271,8 +286,8 @@ function Enquiry() {
         email: values.email,
         subject: "Private dining",
         message: [
-          `Space: ${values.space}`,
-          `Format: ${values.format}`,
+          `Space: ${spaceName(values.space)}`,
+          `Format: ${formatName(values.format)}`,
           `Preferred date: ${values.date}`,
           `Party size: ${values.guests}`,
           `Telephone: ${values.phone}`,
@@ -294,11 +309,11 @@ function Enquiry() {
             <div className="grid h-14 w-14 place-items-center rounded-full border border-brass/50 text-brass-2">
               <Check className="h-6 w-6" strokeWidth={1.5} />
             </div>
-            <h2 className="display-md mt-8">Enquiry received.</h2>
+            <h2 className="display-md mt-8">{t(copy.doneTitle)}</h2>
             <p className="mt-6 leading-relaxed text-bone/65">
-              Thank you, {values.name.split(" ")[0]}. Vy will write to {values.email}{" "}
-              within the day with availability for {values.space} and a first draft of
-              what the kitchen would cook. If it is urgent, telephone —{" "}
+              {t(copy.doneBodyA)}, {values.name.split(" ")[0]}. {t(copy.doneBodyB)}{" "}
+              {values.email} {t(copy.doneBodyC)} {spaceName(values.space)}{" "}
+              {t(copy.doneBodyD)}{" "}
               <a className="link-rule text-bone" href={`tel:${site.contact.phoneHref}`}>
                 {site.contact.phone}
               </a>
@@ -306,10 +321,10 @@ function Enquiry() {
             </p>
             <div className="mt-9 flex flex-wrap gap-4">
               <Button to="/menu" variant="bone">
-                Read this week's menu
+                {t(ui.seeMenu)}
               </Button>
               <Button to="/gallery" variant="outlineLight">
-                See the rooms
+                {t(copy.seeRooms)}
               </Button>
             </div>
           </div>
@@ -327,13 +342,11 @@ function Enquiry() {
         <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-4">
             <div className="text-brass-2">
-              <Eyebrow>Enquire</Eyebrow>
+              <Eyebrow>{t(copy.enquireEyebrow)}</Eyebrow>
             </div>
-            <h2 className="display-lg mt-6 text-balance">Tell us about the evening</h2>
+            <h2 className="display-lg mt-6 text-balance">{t(copy.enquireTitle)}</h2>
             <p className="mt-7 max-w-sm text-pretty leading-relaxed text-bone/65">
-              A date, a rough number and a sentence about the occasion is enough to
-              start. Nothing is committed until you have seen a menu and a number you
-              are happy with.
+              {t(copy.enquireLead)}
             </p>
             <Ornament tone="light" className="my-9" />
             <a
@@ -347,7 +360,7 @@ function Enquiry() {
 
           <form onSubmit={onSubmit} noValidate className="lg:col-span-8">
             <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
-              <DarkField label="Name" error={errors.name}>
+              <DarkField label={t(copy.fieldName)} error={t(errors.name)}>
                 <input
                   type="text"
                   value={values.name}
@@ -357,7 +370,7 @@ function Enquiry() {
                 />
               </DarkField>
 
-              <DarkField label="Email" error={errors.email}>
+              <DarkField label={t(copy.fieldEmail)} error={t(errors.email)}>
                 <input
                   type="email"
                   value={values.email}
@@ -367,7 +380,7 @@ function Enquiry() {
                 />
               </DarkField>
 
-              <DarkField label="Telephone" error={errors.phone}>
+              <DarkField label={t(copy.fieldPhone)} error={t(errors.phone)}>
                 <input
                   type="tel"
                   value={values.phone}
@@ -377,7 +390,7 @@ function Enquiry() {
                 />
               </DarkField>
 
-              <DarkField label="Preferred date">
+              <DarkField label={t(copy.fieldDate)}>
                 <input
                   type="date"
                   value={values.date}
@@ -389,35 +402,41 @@ function Enquiry() {
             </div>
 
             <ChipRow
-              label="Which room"
-              options={privateSpaces.map((space) => space.name)}
+              label={t(copy.whichRoom)}
+              options={privateSpaces.map((space) => ({
+                key: space.slug,
+                label: space.name,
+              }))}
               value={values.space}
               onChange={(space) => update({ space })}
             />
 
             <ChipRow
-              label="Party size"
-              options={GUEST_BANDS}
+              label={t(copy.partySize)}
+              options={GUEST_BANDS.map((band) => ({ key: band, label: band }))}
               value={values.guests}
               onChange={(guests) => update({ guests })}
             />
 
             <ChipRow
-              label="Format"
-              options={eventFormats.map((format) => format.name)}
+              label={t(copy.format)}
+              options={eventFormats.map((format) => ({
+                key: format.id,
+                label: format.name,
+              }))}
               value={values.format}
               onChange={(format) => update({ format })}
             />
 
             <div className="mt-9">
               <p className="text-[0.6rem] uppercase tracking-[0.22em] text-bone/45">
-                Anything else
+                {t(copy.anythingElse)}
               </p>
               <textarea
                 rows={4}
                 value={values.message}
                 onChange={(event) => update({ message: event.target.value })}
-                placeholder="Twelve of us, a fiftieth birthday, two vegetarians and one coeliac. We would like to keep going past midnight."
+                placeholder={t(copy.messagePlaceholder)}
                 className="mt-3 w-full border border-bone/20 bg-transparent p-4 text-sm leading-relaxed text-bone placeholder:text-bone/25 focus:border-brass-2 focus:outline-none"
               />
             </div>
@@ -427,15 +446,15 @@ function Enquiry() {
                 {status === "sending" ? (
                   <>
                     <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={1.6} />
-                    Sending
+                    {t(ui.sending)}
                   </>
                 ) : (
-                  "Send enquiry"
+                  t(copy.send)
                 )}
               </Button>
               {status === "error" && (
                 <p className="text-sm text-brass-2">
-                  That did not go through. Please try again, or telephone us.
+                  {t(ui.sendFailed)}
                 </p>
               )}
             </div>
@@ -463,24 +482,28 @@ function DarkField({ label, error, children }) {
   );
 }
 
+// Options are { key, label } so the value that reaches the inbox stays
+// stable while the visible label follows the language.
 function ChipRow({ label, options, value, onChange }) {
+  const t = useT();
+
   return (
     <div className="mt-9">
       <p className="text-[0.6rem] uppercase tracking-[0.22em] text-bone/45">{label}</p>
       <div className="mt-3.5 flex flex-wrap gap-2">
         {options.map((option) => (
           <button
-            key={option}
+            key={option.key}
             type="button"
-            onClick={() => onChange(option)}
+            onClick={() => onChange(option.key)}
             className={cx(
               "border px-4 py-2.5 text-[0.64rem] uppercase tracking-[0.16em] transition-colors duration-500",
-              value === option
+              value === option.key
                 ? "border-brass-2 bg-brass-2/15 text-bone"
                 : "border-bone/20 text-bone/55 hover:border-bone/50"
             )}
           >
-            {option}
+            {t(option.label)}
           </button>
         ))}
       </div>

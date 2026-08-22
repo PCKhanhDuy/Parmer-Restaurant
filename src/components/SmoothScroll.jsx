@@ -6,17 +6,37 @@ import Lenis from "lenis";
 let lenis = null;
 
 export function scrollToTarget(target, options = {}) {
-  if (lenis) {
-    lenis.scrollTo(target, { duration: 1.1, offset: options.offset ?? 0 });
+  const { offset = 0, immediate = false, duration = 1.1 } = options;
+
+  // Resolve to an absolute Y here rather than handing Lenis an element: Lenis
+  // measures against its own cached page height, which is wrong while images
+  // above the target are still settling.
+  const el = typeof target === "string" ? document.querySelector(target) : target;
+  let top;
+  if (el && typeof el.getBoundingClientRect === "function") {
+    top = el.getBoundingClientRect().top + window.scrollY + offset;
+  } else if (typeof target === "number") {
+    top = target + offset;
+  } else {
     return;
   }
-  const el = typeof target === "string" ? document.querySelector(target) : target;
-  if (el && typeof el.getBoundingClientRect === "function") {
-    const top = el.getBoundingClientRect().top + window.scrollY + (options.offset ?? 0);
-    window.scrollTo({ top, behavior: "smooth" });
-  } else if (typeof target === "number") {
-    window.scrollTo({ top: target, behavior: "smooth" });
+
+  if (lenis) {
+    lenis.scrollTo(top, { duration, immediate });
+    return;
   }
+  window.scrollTo({ top, behavior: immediate ? "instant" : "smooth" });
+}
+
+/**
+ * Deep links (/legal#terms) fire before late images have finished reserving
+ * their space, so the first jump can land short. Land it, then correct once
+ * the layout has stopped moving.
+ */
+export function scrollToHash(selector, offset = -130) {
+  const attempt = () => scrollToTarget(selector, { offset, immediate: true });
+  const timers = [setTimeout(attempt, 80), setTimeout(attempt, 500), setTimeout(attempt, 1100)];
+  return () => timers.forEach(clearTimeout);
 }
 
 /** Jumps to the top without a visible glide — used on every route change. */

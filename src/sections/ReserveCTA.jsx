@@ -3,8 +3,12 @@ import { Figure } from "../components/Figure";
 import { Button, Eyebrow } from "../components/UI";
 import { Reveal } from "../components/Reveal";
 import { img, site } from "../data/site";
+import { reserveCta as copy, ui } from "../data/copy";
+import { useT } from "../lib/i18n";
 
 export default function ReserveCTA() {
+  const t = useT();
+
   return (
     <section className="grain relative overflow-hidden bg-ink text-bone">
       <div className="absolute inset-0">
@@ -23,23 +27,21 @@ export default function ReserveCTA() {
           <div>
             <div className="text-brass-2">
               <Reveal as="div">
-                <Eyebrow>Reservations</Eyebrow>
+                <Eyebrow>{t(copy.eyebrow)}</Eyebrow>
               </Reveal>
             </div>
 
             <Reveal as="h2" delay={0.06} className="display-lg mt-7 max-w-lg text-balance">
-              The book opens sixty days ahead.
+              {t(copy.title)}
             </Reveal>
 
             <Reveal as="p" delay={0.12} className="mt-8 max-w-md text-pretty leading-relaxed text-bone/60">
-              Tables are held for fifteen minutes. Parties of nine and over, private
-              hire and anything involving a cake are best arranged by telephone —
-              somebody who works here will answer.
+              {t(copy.body)}
             </Reveal>
 
             <Reveal delay={0.18} className="mt-11 flex flex-wrap items-center gap-4">
               <Button to="/reservations" variant="bone">
-                Reserve a table
+                {t(ui.reserveTable)}
                 <ArrowRight
                   className="h-3.5 w-3.5 transition-transform duration-500 group-hover/btn:translate-x-1"
                   strokeWidth={1.5}
@@ -59,24 +61,24 @@ export default function ReserveCTA() {
               <span>
                 {site.address.line1}
                 <br />
-                {site.address.line2}
+                {t(site.address.line2)}
               </span>
             </Reveal>
           </div>
 
           <Reveal delay={0.1} className="lg:pl-10">
             <div className="border border-bone/15 bg-ink/40 p-7 backdrop-blur-sm sm:p-10">
-              <p className="eyebrow text-brass-2">Opening hours</p>
+              <p className="eyebrow text-brass-2">{t(copy.hours)}</p>
               <dl className="mt-8 divide-y divide-bone/10">
                 {site.hours.map((entry) => (
                   <div
-                    key={entry.days}
+                    key={entry.time}
                     className="flex flex-col gap-1.5 py-5 first:pt-0 last:pb-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
                   >
                     <dt>
-                      <span className="block text-[0.92rem] text-bone/85">{entry.days}</span>
+                      <span className="block text-[0.92rem] text-bone/85">{t(entry.days)}</span>
                       <span className="mt-1 block text-[0.6rem] uppercase tracking-[0.22em] text-bone/35">
-                        {entry.service}
+                        {t(entry.service)}
                       </span>
                     </dt>
                     <dd className="shrink-0 font-display text-[0.98rem] tabular-nums text-bone/70 sm:text-right">
@@ -86,8 +88,7 @@ export default function ReserveCTA() {
                 ))}
               </dl>
               <p className="mt-8 border-t border-bone/10 pt-6 text-xs leading-relaxed text-bone/40">
-                Last orders forty-five minutes before close. The bar stays open a little
-                longer than the kitchen, and nobody will rush you out.
+                {t(copy.hoursNote)}
               </p>
             </div>
           </Reveal>

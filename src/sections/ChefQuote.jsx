@@ -4,8 +4,11 @@ import { Figure } from "../components/Figure";
 import { Reveal } from "../components/Reveal";
 import { Eyebrow } from "../components/UI";
 import { img } from "../data/site";
+import { chefQuote as copy, ui } from "../data/copy";
+import { useT } from "../lib/i18n";
 
 export default function ChefQuote() {
+  const t = useT();
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["-8%", "8%"]);
@@ -30,17 +33,14 @@ export default function ChefQuote() {
           <div className="max-w-xl">
             <div className="text-brass-2">
               <Reveal as="div">
-                <Eyebrow>From the pass</Eyebrow>
+                <Eyebrow>{t(copy.eyebrow)}</Eyebrow>
               </Reveal>
             </div>
 
             <Reveal as="blockquote" delay={0.08} className="mt-9">
               <p className="font-display text-[1.7rem] leading-[1.35] text-balance sm:text-[2.1rem] lg:text-[2.4rem]">
                 <span className="text-brass-2">&ldquo;</span>
-                My grandmother cooked one fish a week and nobody in that house ever
-                thought it was simple food. That is the whole idea. Buy the best thing
-                you can find, do the least you can get away with, and give people three
-                hours to sit with it.
+                {t(copy.quote)}
                 <span className="text-brass-2">&rdquo;</span>
               </p>
             </Reveal>
@@ -50,7 +50,7 @@ export default function ChefQuote() {
               <div>
                 <p className="font-display text-lg">Minh Parmer</p>
                 <p className="mt-1 text-[0.62rem] uppercase tracking-[0.24em] text-bone/40">
-                  Chef — Proprietor
+                  {t(ui.chefProprietor)}
                 </p>
               </div>
             </Reveal>

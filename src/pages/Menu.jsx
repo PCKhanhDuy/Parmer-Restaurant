@@ -11,30 +11,35 @@ import { img } from "../data/site";
 import { cx, formatPrice, useAsync, useMediaQuery } from "../lib/utils";
 import { scrollToTarget } from "../components/SmoothScroll";
 import { usePageMeta } from "../lib/usePageMeta";
+import { meta, ui } from "../data/copy";
+import { menuPage as copy } from "../data/copyPages";
+import { useI18n, useT } from "../lib/i18n";
 import { menuSchema } from "../lib/seo";
 import { EASE } from "../lib/motion";
 
-const TAG_META = {
-  signature: { label: "Signature", icon: Star },
-  v: { label: "Vegetarian", icon: Leaf },
-  vg: { label: "Vegan", icon: Leaf },
-  gf: { label: "Gluten free", icon: Wheat },
-  spicy: { label: "Chilli", icon: Flame },
+// Icons only; the readable labels live on dietaryLegend in the data file.
+const TAG_ICON = {
+  signature: Star,
+  v: Leaf,
+  vg: Leaf,
+  gf: Wheat,
+  spicy: Flame,
 };
 
+const TAG_LABEL = Object.fromEntries(
+  dietaryLegend.map((entry) => [entry.key, entry.label])
+);
+
 export default function Menu() {
+  const { t, locale } = useI18n();
   const { data: categories, loading } = useAsync(getMenu, [], []);
   const { data: tasting } = useAsync(getTastingMenu, []);
 
-  usePageMeta(
-    "The Menu — Parmer Restaurants",
-    "Seven-course tasting and à la carte at Parmer. Written every Tuesday against the morning's market.",
-    {
-      image: img.tableSetting,
-      path: "/menu",
-      jsonLd: categories?.length ? menuSchema(categories, tasting) : null,
-    }
-  );
+  usePageMeta(t(meta.menu.title), t(meta.menu.description), {
+    image: img.tableSetting,
+    path: "/menu",
+    jsonLd: categories?.length ? menuSchema(categories, tasting, locale) : null,
+  });
   const [active, setActive] = useState(null);
   const isDesktop = useMediaQuery("(min-width: 1024px)");
 
@@ -68,15 +73,18 @@ export default function Menu() {
   return (
     <>
       <PageHeader
-        eyebrow="The card"
-        title="Written this Tuesday"
-        lead="Two menus run side by side: a seven-course tasting for the whole table, and a card that changes as often as the market does."
+        eyebrow={t(copy.eyebrow)}
+        title={t(copy.title)}
+        lead={t(copy.lead)}
         image={img.tableSetting}
         meta={[
-          { label: "Tasting", value: `${tasting?.courses ?? 7} courses` },
-          { label: "Pairing", value: "Optional" },
-          { label: "Rewritten", value: "Weekly" },
-          { label: "Cellar", value: "320 labels" },
+          {
+            label: t(copy.metaTasting),
+            value: `${tasting?.courses ?? 7} ${t(copy.metaCourses)}`,
+          },
+          { label: t(copy.metaPairing), value: t(copy.metaOptional) },
+          { label: t(copy.metaRewritten), value: t(copy.metaWeekly) },
+          { label: t(copy.metaCellar), value: t(copy.metaLabels) },
         ]}
       />
 
@@ -97,10 +105,10 @@ export default function Menu() {
 
           <div className="mt-10 flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <p className="eyebrow text-ink/50">Legend</p>
+              <p className="eyebrow text-ink/50">{t(copy.legend)}</p>
               <ul className="mt-5 flex flex-wrap gap-x-7 gap-y-3">
                 {dietaryLegend.map((entry) => {
-                  const Icon = TAG_META[entry.key].icon;
+                  const Icon = TAG_ICON[entry.key];
                   return (
                     <li
                       key={entry.key}
@@ -113,7 +121,7 @@ export default function Menu() {
                         )}
                         strokeWidth={1.5}
                       />
-                      {entry.label}
+                      {t(entry.label)}
                     </li>
                   );
                 })}
@@ -121,13 +129,12 @@ export default function Menu() {
             </div>
 
             <Button to="/reservations" variant="primary" className="shrink-0">
-              Reserve a table
+              {t(ui.reserveTable)}
             </Button>
           </div>
 
           <p className="mt-12 max-w-2xl text-[0.7rem] uppercase leading-relaxed tracking-[0.16em] text-ink/35">
-            {priceNote} Please tell us about allergies when booking — the kitchen will
-            write you a parallel menu.
+            {t(priceNote)} {t(copy.allergyNote)}
           </p>
         </div>
       </div>
@@ -138,28 +145,35 @@ export default function Menu() {
 /* ── Tasting banner ─────────────────────────────────────────────────────── */
 
 function TastingBanner({ tasting }) {
+  const t = useT();
+
   return (
     <section className="grain bg-char py-14 text-bone sm:py-16">
       <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-5 sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:px-12">
         <div className="max-w-2xl">
           <div className="text-brass-2">
-            <Eyebrow>{tasting.name}</Eyebrow>
+            <Eyebrow>{t(tasting.name)}</Eyebrow>
           </div>
           <h2 className="display-md mt-5">
-            {tasting.courses} courses, one seating, {tasting.duration} at the table
+            {tasting.courses} {t(copy.bannerMiddle)} {t(tasting.duration)}{" "}
+            {t(copy.bannerTail)}
           </h2>
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-bone/65">
-            {tasting.description}
+            {t(tasting.description)}
           </p>
         </div>
 
         <div className="flex shrink-0 items-end gap-10">
           <div>
-            <p className="text-[0.6rem] uppercase tracking-[0.24em] text-bone/40">Menu</p>
+            <p className="text-[0.6rem] uppercase tracking-[0.24em] text-bone/55">
+              {t(copy.bannerMenu)}
+            </p>
             <p className="mt-2 font-display text-3xl">{formatPrice(tasting.price)}</p>
           </div>
           <div>
-            <p className="text-[0.6rem] uppercase tracking-[0.24em] text-bone/40">Pairing</p>
+            <p className="text-[0.6rem] uppercase tracking-[0.24em] text-bone/55">
+              {t(copy.bannerPairing)}
+            </p>
             <p className="mt-2 font-display text-3xl">{formatPrice(tasting.pairingPrice)}</p>
           </div>
         </div>
@@ -171,6 +185,7 @@ function TastingBanner({ tasting }) {
 /* ── Sticky category rail ───────────────────────────────────────────────── */
 
 function CategoryRail({ categories, active }) {
+  const t = useT();
   if (!categories.length) return null;
 
   return (
@@ -191,7 +206,7 @@ function CategoryRail({ categories, active }) {
                     : "text-ink/50 hover:text-ink/80"
                 )}
               >
-                {category.name}
+                {t(category.name)}
                 {active === category.slug && (
                   <motion.span
                     layoutId="menu-rail-underline"
@@ -211,6 +226,7 @@ function CategoryRail({ categories, active }) {
 /* ── One course ─────────────────────────────────────────────────────────── */
 
 function Course({ category, isDesktop }) {
+  const t = useT();
   const [preview, setPreview] = useState(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -231,10 +247,10 @@ function Course({ category, isDesktop }) {
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
         <header className="lg:col-span-4">
           <div className="lg:sticky lg:top-40">
-            <p className="eyebrow text-claret">{category.kicker}</p>
-            <h2 className="display-md mt-5">{category.name}</h2>
+            <p className="eyebrow text-claret">{t(category.kicker)}</p>
+            <h2 className="display-md mt-5">{t(category.name)}</h2>
             <p className="mt-5 max-w-sm text-pretty text-sm leading-relaxed text-ink/65">
-              {category.description}
+              {t(category.description)}
             </p>
           </div>
         </header>
@@ -242,7 +258,7 @@ function Course({ category, isDesktop }) {
         <div className="lg:col-span-8">
           {category.items.map((item, index) => (
             <MenuRow
-              key={item.name}
+              key={`${category.slug}-${index}`}
               item={item}
               index={index}
               onEnter={() => isDesktop && item.image && setPreview(item)}
@@ -272,6 +288,8 @@ function Course({ category, isDesktop }) {
 }
 
 function MenuRow({ item, index, onEnter, onLeave }) {
+  const t = useT();
+
   return (
     <Reveal
       as="article"
@@ -282,17 +300,17 @@ function MenuRow({ item, index, onEnter, onLeave }) {
     >
       <div className="flex flex-wrap items-baseline gap-y-1">
         <h3 className="font-display text-xl leading-snug transition-colors duration-500 group-hover:text-claret sm:text-2xl">
-          {item.name}
+          {t(item.name)}
         </h3>
 
         {item.tags?.length > 0 && (
           <span className="ml-3 flex items-center gap-1.5">
             {item.tags.map((tag) => {
-              const meta = TAG_META[tag];
-              if (!meta) return null;
-              const Icon = meta.icon;
+              const Icon = TAG_ICON[tag];
+              if (!Icon) return null;
+              const label = t(TAG_LABEL[tag]);
               return (
-                <span key={tag} title={meta.label} className="inline-flex">
+                <span key={tag} title={label} className="inline-flex">
                   <Icon
                     className={cx(
                       "h-3.5 w-3.5",
@@ -300,7 +318,7 @@ function MenuRow({ item, index, onEnter, onLeave }) {
                     )}
                     strokeWidth={1.5}
                   />
-                  <span className="sr-only">{meta.label}</span>
+                  <span className="sr-only">{label}</span>
                 </span>
               );
             })}
@@ -312,7 +330,7 @@ function MenuRow({ item, index, onEnter, onLeave }) {
         <span className="ml-auto shrink-0 pl-4 font-display text-lg tabular-nums text-ink/70 sm:ml-0 sm:pl-0">
           {item.price === 0 ? (
             <span className="text-[0.7rem] uppercase tracking-[0.2em] text-sage">
-              On the house
+              {t(copy.onTheHouse)}
             </span>
           ) : (
             formatPrice(item.price)
@@ -321,7 +339,7 @@ function MenuRow({ item, index, onEnter, onLeave }) {
       </div>
 
       <p className="mt-2.5 max-w-xl text-pretty text-sm leading-relaxed text-ink/65">
-        {item.description}
+        {t(item.description)}
       </p>
     </Reveal>
   );

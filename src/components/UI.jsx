@@ -163,25 +163,3 @@ export function Ornament({ className, tone = "dark" }) {
     </div>
   );
 }
-
-/* ── Small pieces ────────────────────────────────────────────────────────── */
-
-export function Pill({ children, className, tone = "dark" }) {
-  return (
-    <span
-      className={cx(
-        "inline-flex items-center border px-3 py-1 text-[0.6rem] uppercase tracking-[0.2em]",
-        tone === "light" ? "border-bone/25 text-bone/70" : "border-ink/20 text-ink/60",
-        className
-      )}
-    >
-      {children}
-    </span>
-  );
-}
-
-export function Price({ value, className }) {
-  return (
-    <span className={cx("font-display text-lg tabular-nums", className)}>{value}</span>
-  );
-}

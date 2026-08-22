@@ -2,20 +2,24 @@ import Marquee from "../components/Marquee";
 import { Figure } from "../components/Figure";
 import { SectionHeading } from "../components/UI";
 import { gallery } from "../data/gallery";
+import { galleryStrip as copy } from "../data/copy";
+import { useT } from "../lib/i18n";
 
 // One curated list, two rows drifting in opposite directions.
 const rowOne = gallery.slice(0, 5).map((item) => item.src);
 const rowTwo = gallery.slice(5, 10).map((item) => item.src);
 
 export default function GalleryStrip() {
+  const t = useT();
+
   return (
     <section className="overflow-hidden bg-bone py-20 sm:py-24 lg:py-28">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <SectionHeading
           align="center"
-          eyebrow="The room"
-          title="Any given Tuesday"
-          lead="No stylists, no props. Photographs taken across service by whoever had a hand free."
+          eyebrow={t(copy.eyebrow)}
+          title={t(copy.title)}
+          lead={t(copy.lead)}
         />
       </div>
 

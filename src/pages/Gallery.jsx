@@ -10,22 +10,25 @@ import { gallery, galleryFilters } from "../data/gallery";
 import { img } from "../data/site";
 import { cx } from "../lib/utils";
 import { usePageMeta } from "../lib/usePageMeta";
+import { meta } from "../data/copy";
+import { galleryPage as copy } from "../data/copyPages";
+import { useI18n } from "../lib/i18n";
 import { breadcrumbSchema } from "../lib/seo";
 import { EASE } from "../lib/motion";
 
 export default function Gallery() {
-  usePageMeta(
-    "Gallery — Parmer Restaurants",
-    "The room, the kitchen, the plates and the cellar at Parmer, District 1, Saigon. Photographs taken across service.",
-    {
-      image: img.heroRoom,
-      path: "/gallery",
-      jsonLd: breadcrumbSchema([
-        { name: "Home", path: "/" },
-        { name: "Gallery", path: "/gallery" },
-      ]),
-    }
-  );
+  const { t, locale } = useI18n();
+  usePageMeta(t(meta.gallery.title), t(meta.gallery.description), {
+    image: img.heroRoom,
+    path: "/gallery",
+    jsonLd: breadcrumbSchema(
+      [
+        { name: { en: "Home", vi: "Trang chủ" }, path: "/" },
+        { name: { en: "Gallery", vi: "Hình ảnh" }, path: "/gallery" },
+      ],
+      locale
+    ),
+  });
 
   const [filter, setFilter] = useState("all");
   const [lightbox, setLightbox] = useState(null);
@@ -43,15 +46,15 @@ export default function Gallery() {
   return (
     <>
       <PageHeader
-        eyebrow="Gallery"
-        title="No stylists, no props"
-        lead="Photographs taken across service by whoever had a hand free. Nothing here was plated twice for a camera."
+        eyebrow={t(copy.eyebrow)}
+        title={t(copy.title)}
+        lead={t(copy.lead)}
         image={img.dishPork}
         meta={[
-          { label: "Frames", value: gallery.length },
-          { label: "Shot", value: "In service" },
-          { label: "Room", value: "48 seats" },
-          { label: "Retouching", value: "None" },
+          { label: t(copy.metaFrames), value: gallery.length },
+          { label: t(copy.metaShot), value: t(copy.metaShotValue) },
+          { label: t(copy.metaRoom), value: t(copy.metaRoomValue) },
+          { label: t(copy.metaRetouching), value: t(copy.metaRetouchingValue) },
         ]}
       />
 
@@ -78,7 +81,7 @@ export default function Gallery() {
                       : "border-ink/15 text-ink/60 hover:border-ink/40"
                   )}
                 >
-                  {entry.label}
+                  {t(entry.label)}
                   <span className={cx("ml-2.5 tabular-nums", active ? "text-bone/60" : "text-ink/35")}>
                     {count}
                   </span>
@@ -108,7 +111,7 @@ export default function Gallery() {
                 >
                   <Figure
                     src={item.src}
-                    alt={item.caption}
+                    alt={t(item.caption)}
                     ratio="auto"
                     zoomOnHover
                     className="h-full w-full"
@@ -119,7 +122,7 @@ export default function Gallery() {
                           <Expand className="h-3.5 w-3.5" strokeWidth={1.4} />
                         </span>
                         <span className="absolute inset-x-4 bottom-4 translate-y-2 text-left text-xs leading-relaxed text-bone opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
-                          {item.caption}
+                          {t(item.caption)}
                         </span>
                       </>
                     }
@@ -136,17 +139,16 @@ export default function Gallery() {
               transition={{ duration: 0.5, ease: EASE }}
               className="py-24 text-center text-ink/50"
             >
-              Nothing filed under that yet.
+              {t(copy.empty)}
             </motion.p>
           )}
 
           <div className="mt-16 flex flex-col items-start gap-5 border-t border-ink/12 pt-10 sm:flex-row sm:items-center sm:justify-between">
             <p className="max-w-md text-sm leading-relaxed text-ink/60">
-              Photographs are free to use for press and editorial. Higher resolution
-              files and a full press kit are a single email away.
+              {t(copy.pressNote)}
             </p>
             <Button to="/contact" variant="outlineDark" className="shrink-0">
-              Request the press kit
+              {t(copy.pressKit)}
             </Button>
           </div>
         </div>

@@ -3,8 +3,11 @@ import { Ornament } from "../components/UI";
 import { RevealGroup, RevealItem } from "../components/Reveal";
 import { testimonials } from "../data/content";
 import { site } from "../data/site";
+import { useT } from "../lib/i18n";
 
 export default function Press() {
+  const t = useT();
+
   return (
     <section className="bg-parchment py-20 sm:py-24 lg:py-28">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
@@ -15,7 +18,7 @@ export default function Press() {
                 &ldquo;
               </span>
               <blockquote className="mt-4 flex-1 text-pretty font-display text-lg leading-relaxed text-ink/85 sm:text-xl">
-                {entry.quote}
+                {t(entry.quote)}
               </blockquote>
               <footer className="mt-7 border-t border-ink/12 pt-5">
                 <p className="text-sm text-ink/75">{entry.author}</p>

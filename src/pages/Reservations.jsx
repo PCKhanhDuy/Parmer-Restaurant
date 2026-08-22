@@ -33,16 +33,33 @@ import {
   toISODate,
 } from "../lib/utils";
 import { usePageMeta } from "../lib/usePageMeta";
+import { meta, ui } from "../data/copy";
+import { booking as copy } from "../data/copyPages";
+import { useI18n, useT } from "../lib/i18n";
 import { faqSchema } from "../lib/seo";
 import { scrollToTarget } from "../components/SmoothScroll";
 import { EASE } from "../lib/motion";
 
-const STEPS = ["When", "Time", "Details"];
-const OCCASIONS = ["No occasion", "Birthday", "Anniversary", "Business", "Celebration"];
+const STEPS = [copy.stepWhen, copy.stepTime, copy.stepDetails];
+
+// `key` is what is stored and emailed, so it stays English whichever
+// language the guest booked in; only the label follows the locale.
+const OCCASIONS = [
+  { key: "No occasion", label: copy.occasionNone },
+  { key: "Birthday", label: copy.occasionBirthday },
+  { key: "Anniversary", label: copy.occasionAnniversary },
+  { key: "Business", label: copy.occasionBusiness },
+  { key: "Celebration", label: copy.occasionCelebration },
+];
+
 const SEATINGS = [
-  { value: "dining-room", label: "Dining room", note: "The main room, 48 seats" },
-  { value: "counter", label: "The Counter", note: "Facing the pass, tasting only" },
-  { value: "cellar", label: "Cellar table", note: "Downstairs, by request" },
+  {
+    value: "dining-room",
+    label: copy.seatingDiningRoom,
+    note: copy.seatingDiningRoomNote,
+  },
+  { value: "counter", label: copy.seatingCounter, note: copy.seatingCounterNote },
+  { value: "cellar", label: copy.seatingCellar, note: copy.seatingCellarNote },
 ];
 
 const emptyForm = {
@@ -50,7 +67,7 @@ const emptyForm = {
   partySize: 2,
   service: "dinner",
   time: "",
-  occasion: OCCASIONS[0],
+  occasion: OCCASIONS[0].key,
   seating: "dining-room",
   firstName: "",
   lastName: "",
@@ -61,11 +78,12 @@ const emptyForm = {
 };
 
 export default function Reservations() {
-  usePageMeta(
-    "Reserve a Table — Parmer Restaurants",
-    "Book the dining room, the counter or the cellar table at Parmer, District 1, Saigon. The book opens sixty days ahead.",
-    { image: img.diningRoom, path: "/reservations", jsonLd: faqSchema(faqs) }
-  );
+  const { t, locale } = useI18n();
+  usePageMeta(t(meta.reservations.title), t(meta.reservations.description), {
+    image: img.diningRoom,
+    path: "/reservations",
+    jsonLd: faqSchema(faqs, locale),
+  });
 
   const { state } = useLocation();
   const [step, setStep] = useState(0);
@@ -92,10 +110,10 @@ export default function Reservations() {
 
   function validateDetails() {
     const next = {};
-    if (!form.firstName.trim()) next.firstName = "Required";
-    if (!form.lastName.trim()) next.lastName = "Required";
-    if (!emailPattern.test(form.email)) next.email = "Enter a valid email address";
-    if (!phonePattern.test(form.phone)) next.phone = "Enter a contactable number";
+    if (!form.firstName.trim()) next.firstName = ui.required;
+    if (!form.lastName.trim()) next.lastName = ui.required;
+    if (!emailPattern.test(form.email)) next.email = ui.invalidEmail;
+    if (!phonePattern.test(form.phone)) next.phone = ui.invalidPhone;
     setErrors(next);
     return Object.keys(next).length === 0;
   }
@@ -118,15 +136,15 @@ export default function Reservations() {
   return (
     <>
       <PageHeader
-        eyebrow="Reservations"
-        title="Take the table for the evening"
-        lead="Three steps, about a minute. We hold every booking for fifteen minutes past the hour and never turn a table twice."
+        eyebrow={t(copy.eyebrow)}
+        title={t(copy.title)}
+        lead={t(copy.lead)}
         image={img.diningRoom}
         meta={[
-          { label: "Book ahead", value: "60 days" },
-          { label: "Largest party", value: "22 guests" },
-          { label: "Hold", value: "15 minutes" },
-          { label: "Closed", value: "Mondays" },
+          { label: t(copy.metaAhead), value: t(copy.metaAheadValue) },
+          { label: t(copy.metaLargest), value: t(copy.metaLargestValue) },
+          { label: t(copy.metaHold), value: t(copy.metaHoldValue) },
+          { label: t(copy.metaClosed), value: t(copy.metaClosedValue) },
         ]}
       />
 
@@ -169,7 +187,7 @@ export default function Reservations() {
                         className="px-6"
                       >
                         <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
-                        Back
+                        {t(ui.back)}
                       </Button>
                     )}
 
@@ -181,7 +199,7 @@ export default function Reservations() {
                           (step === 0 && isClosed(form.date)) || (step === 1 && !form.time)
                         }
                       >
-                        Continue
+                        {t(ui.continue)}
                         <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
                       </Button>
                     )}
@@ -191,11 +209,11 @@ export default function Reservations() {
                         {status === "sending" ? (
                           <>
                             <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={1.6} />
-                            Sending
+                            {t(ui.sending)}
                           </>
                         ) : (
                           <>
-                            Confirm reservation
+                            {t(copy.confirm)}
                             <Check className="h-3.5 w-3.5" strokeWidth={1.8} />
                           </>
                         )}
@@ -204,7 +222,7 @@ export default function Reservations() {
 
                     {status === "error" && (
                       <p className="text-sm text-claret">
-                        We could not save that. Please try again or call us.
+                        {t(copy.saveFailed)}
                       </p>
                     )}
                   </div>
@@ -240,13 +258,15 @@ function StepPanel({ children }) {
 }
 
 function Stepper({ step, onSelect }) {
+  const t = useT();
+
   return (
     <ol className="flex items-center gap-3 sm:gap-6">
       {STEPS.map((label, index) => {
         const done = index < step;
         const active = index === step;
         return (
-          <li key={label} className="flex flex-1 items-center gap-3">
+          <li key={index} className="flex flex-1 items-center gap-3">
             <button
               type="button"
               disabled={index > step}
@@ -269,7 +289,7 @@ function Stepper({ step, onSelect }) {
                   active ? "text-ink" : "text-ink/45"
                 )}
               >
-                {label}
+                {t(label)}
               </span>
             </button>
             {index < STEPS.length - 1 && (
@@ -299,6 +319,7 @@ function FieldLabel({ children, hint }) {
 /* ── Step 1 — when ──────────────────────────────────────────────────────── */
 
 function StepWhen({ form, update }) {
+  const { t, dateTag } = useI18n();
   const days = useMemo(
     () => Array.from({ length: 14 }, (_, index) => toISODate(addDays(new Date(), index))),
     []
@@ -309,7 +330,7 @@ function StepWhen({ form, update }) {
   return (
     <div className="space-y-14">
       <section>
-        <FieldLabel hint="The book runs 60 days ahead">Choose a date</FieldLabel>
+        <FieldLabel hint={t(copy.chooseDateHint)}>{t(copy.chooseDate)}</FieldLabel>
 
         <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-3 [scrollbar-width:thin]">
           {days.map((day) => {
@@ -331,7 +352,7 @@ function StepWhen({ form, update }) {
                 )}
               >
                 <span className="text-[0.58rem] uppercase tracking-[0.18em] opacity-70">
-                  {new Date(`${day}T12:00:00`).toLocaleDateString("en-GB", {
+                  {new Date(`${day}T12:00:00`).toLocaleDateString(dateTag, {
                     weekday: "short",
                   })}
                 </span>
@@ -340,8 +361,8 @@ function StepWhen({ form, update }) {
                 </span>
                 <span className="text-[0.55rem] uppercase tracking-[0.14em] opacity-60">
                   {dayClosed
-                    ? "Closed"
-                    : new Date(`${day}T12:00:00`).toLocaleDateString("en-GB", {
+                    ? t(copy.closedShort)
+                    : new Date(`${day}T12:00:00`).toLocaleDateString(dateTag, {
                         month: "short",
                       })}
                 </span>
@@ -352,7 +373,7 @@ function StepWhen({ form, update }) {
 
         <label className="mt-5 inline-flex items-center gap-3 border-b border-ink/20 pb-2 text-sm text-ink/60 focus-within:border-claret">
           <Calendar className="h-4 w-4" strokeWidth={1.4} />
-          <span className="sr-only">Pick another date</span>
+          <span className="sr-only">{t(copy.pickAnotherDate)}</span>
           <input
             type="date"
             value={form.date}
@@ -365,7 +386,7 @@ function StepWhen({ form, update }) {
       </section>
 
       <section>
-        <FieldLabel hint="Nine or more? We will call you back">How many joining?</FieldLabel>
+        <FieldLabel hint={t(copy.howManyHint)}>{t(copy.howMany)}</FieldLabel>
         <div className="flex flex-wrap gap-2">
           {[1, 2, 3, 4, 5, 6, 7, 8].map((count) => (
             <button
@@ -392,7 +413,7 @@ function StepWhen({ form, update }) {
                 : "border-ink/15 text-ink/70 hover:border-ink/45"
             )}
           >
-            9 or more
+            {t(copy.nineOrMore)}
           </button>
         </div>
 
@@ -402,19 +423,16 @@ function StepWhen({ form, update }) {
             animate={{ opacity: 1, y: 0 }}
             className="mt-4 border-l-2 border-brass/50 pl-4 text-sm leading-relaxed text-ink/65"
           >
-            Large parties are seated in Salon Parmer with a bespoke menu. Send this
-            request through and our events manager will telephone within the day — or
-            call {site.contact.phone} now.
+            {t(copy.largePartyNote)} {site.contact.phone}.
           </motion.p>
         )}
       </section>
 
       <section>
-        <FieldLabel>Lunch or dinner</FieldLabel>
+        <FieldLabel>{t(copy.lunchOrDinner)}</FieldLabel>
         {closed ? (
           <p className="border border-ink/12 bg-parchment/60 p-5 text-sm text-ink/60">
-            We are dark on Mondays — the kitchen goes to the market and the team gets
-            its day. Please choose another date.
+            {t(copy.darkMonday)}
           </p>
         ) : (
           <div className="flex flex-wrap gap-3">
@@ -430,7 +448,7 @@ function StepWhen({ form, update }) {
                     : "border-ink/15 text-ink/70 hover:border-ink/45"
                 )}
               >
-                {SERVICES[key].label}
+                {t(SERVICES[key].label)}
               </button>
             ))}
           </div>
@@ -443,6 +461,7 @@ function StepWhen({ form, update }) {
 /* ── Step 2 — time ──────────────────────────────────────────────────────── */
 
 function StepTime({ form, update }) {
+  const t = useT();
   const [slots, setSlots] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -460,8 +479,10 @@ function StepTime({ form, update }) {
 
   return (
     <div>
-      <FieldLabel hint={`${SERVICES[form.service]?.label} · ${formatShortDate(form.date)}`}>
-        Pick a time
+      <FieldLabel
+        hint={`${t(SERVICES[form.service]?.label)} · ${formatShortDate(form.date)}`}
+      >
+        {t(copy.pickTime)}
       </FieldLabel>
 
       {loading ? (
@@ -498,7 +519,11 @@ function StepTime({ form, update }) {
                     selected ? "text-bone/70" : scarce ? "text-claret" : "text-ink/35"
                   )}
                 >
-                  {full ? "Full" : scarce ? `${slot.seatsLeft} seats left` : "Available"}
+                  {full
+                    ? t(copy.full)
+                    : scarce
+                      ? `${slot.seatsLeft} ${t(copy.seatsLeft)}`
+                      : t(copy.available)}
                 </span>
               </button>
             );
@@ -508,8 +533,7 @@ function StepTime({ form, update }) {
 
       <p className="mt-8 flex items-start gap-2.5 text-sm leading-relaxed text-ink/50">
         <Clock className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.4} />
-        The tasting menu takes about two and a half hours. If you are eating from the
-        card, allow ninety minutes — though the table is yours for as long as you want it.
+        {t(copy.durationNote)}
       </p>
     </div>
   );
@@ -518,46 +542,48 @@ function StepTime({ form, update }) {
 /* ── Step 3 — details ───────────────────────────────────────────────────── */
 
 function StepDetails({ form, update, errors }) {
+  const t = useT();
+
   return (
     <div className="space-y-12">
       <section>
-        <FieldLabel>Who shall we expect?</FieldLabel>
+        <FieldLabel>{t(copy.whoExpect)}</FieldLabel>
         <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
           <TextField
-            label="First name"
+            label={t(copy.firstName)}
             value={form.firstName}
             onChange={(value) => update({ firstName: value })}
-            error={errors.firstName}
+            error={t(errors.firstName)}
             autoComplete="given-name"
           />
           <TextField
-            label="Last name"
+            label={t(copy.lastName)}
             value={form.lastName}
             onChange={(value) => update({ lastName: value })}
-            error={errors.lastName}
+            error={t(errors.lastName)}
             autoComplete="family-name"
           />
           <TextField
-            label="Email"
+            label={t(copy.email)}
             type="email"
             value={form.email}
             onChange={(value) => update({ email: value })}
-            error={errors.email}
+            error={t(errors.email)}
             autoComplete="email"
           />
           <TextField
-            label="Telephone"
+            label={t(copy.telephone)}
             type="tel"
             value={form.phone}
             onChange={(value) => update({ phone: value })}
-            error={errors.phone}
+            error={t(errors.phone)}
             autoComplete="tel"
           />
         </div>
       </section>
 
       <section>
-        <FieldLabel hint="Optional">Where would you like to sit?</FieldLabel>
+        <FieldLabel hint={t(ui.optional)}>{t(copy.whereSit)}</FieldLabel>
         <div className="grid gap-3 sm:grid-cols-3">
           {SEATINGS.map((option) => (
             <button
@@ -571,9 +597,9 @@ function StepDetails({ form, update, errors }) {
                   : "border-ink/15 hover:border-ink/40"
               )}
             >
-              <span className="block font-display text-lg">{option.label}</span>
+              <span className="block font-display text-lg">{t(option.label)}</span>
               <span className="mt-1.5 block text-xs leading-relaxed text-ink/50">
-                {option.note}
+                {t(option.note)}
               </span>
             </button>
           ))}
@@ -581,35 +607,33 @@ function StepDetails({ form, update, errors }) {
       </section>
 
       <section>
-        <FieldLabel hint="Optional">Is there an occasion?</FieldLabel>
+        <FieldLabel hint={t(ui.optional)}>{t(copy.occasionQuestion)}</FieldLabel>
         <div className="flex flex-wrap gap-2">
-          {OCCASIONS.map((occasion) => (
+          {OCCASIONS.map((entry) => (
             <button
-              key={occasion}
+              key={entry.key}
               type="button"
-              onClick={() => update({ occasion })}
+              onClick={() => update({ occasion: entry.key })}
               className={cx(
                 "border px-5 py-3 text-[0.66rem] uppercase tracking-[0.18em] transition-all duration-400",
-                form.occasion === occasion
+                form.occasion === entry.key
                   ? "border-claret bg-claret text-bone"
                   : "border-ink/15 text-ink/70 hover:border-ink/45"
               )}
             >
-              {occasion}
+              {t(entry.label)}
             </button>
           ))}
         </div>
       </section>
 
       <section>
-        <FieldLabel hint="Allergies, diets, wheelchair access, anything at all">
-          Anything we should know?
-        </FieldLabel>
+        <FieldLabel hint={t(copy.anythingElseHint)}>{t(copy.anythingElse)}</FieldLabel>
         <textarea
           rows={4}
           value={form.notes}
           onChange={(event) => update({ notes: event.target.value })}
-          placeholder="One guest is coeliac; we would love the cellar table if it is free."
+          placeholder={t(copy.notesPlaceholder)}
           className="w-full border border-ink/15 bg-transparent p-4 text-sm leading-relaxed text-ink placeholder:text-ink/30 focus:border-claret focus:outline-none"
         />
       </section>
@@ -621,13 +645,11 @@ function StepDetails({ form, update, errors }) {
           onChange={(event) => update({ marketingOptIn: event.target.checked })}
           className="mt-1 h-4 w-4 shrink-0 accent-[#6e2639]"
         />
-        Send me The Weekly Card — that week's menu and any tables we release. Nothing else.
+        {t(copy.marketingOptIn)}
       </label>
 
       <p className="border-t border-ink/10 pt-6 text-xs leading-relaxed text-ink/50">
-        By confirming you accept our cancellation terms: free changes up to 24 hours
-        before, after which a 500,000₫ per-guest fee may apply. We will never charge
-        without speaking to you first.
+        {t(copy.terms)}
       </p>
     </div>
   );
@@ -655,22 +677,22 @@ function TextField({ label, value, onChange, error, type = "text", autoComplete 
 /* ── Summary & confirmation ─────────────────────────────────────────────── */
 
 function Summary({ form, step, confirmation }) {
+  const t = useT();
+  const service = t(SERVICES[form.service]?.label);
   const rows = [
-    { icon: Calendar, label: "Date", value: formatLongDate(form.date) },
+    { icon: Calendar, label: t(copy.summaryDate), value: formatLongDate(form.date) },
     {
       icon: Clock,
-      label: "Time",
-      value: form.time
-        ? `${form.time} · ${SERVICES[form.service]?.label}`
-        : SERVICES[form.service]?.label ?? "—",
+      label: t(copy.summaryTime),
+      value: form.time ? `${form.time} · ${service}` : service ?? "—",
     },
     {
       icon: Users,
-      label: "Party",
+      label: t(copy.summaryParty),
       value:
         form.partySize >= 9
-          ? "9 or more guests"
-          : `${form.partySize} ${form.partySize === 1 ? "guest" : "guests"}`,
+          ? t(copy.summaryNineOrMore)
+          : `${form.partySize} ${t(form.partySize === 1 ? ui.guest : ui.guests)}`,
     },
   ];
 
@@ -678,7 +700,7 @@ function Summary({ form, step, confirmation }) {
     <div className="lg:sticky lg:top-32">
       <div className="grain relative bg-ink p-7 text-bone sm:p-9">
         <p className="eyebrow text-brass-2">
-          {confirmation ? "Confirmed" : "Your table"}
+          {t(confirmation ? copy.summaryConfirmed : copy.summaryYourTable)}
         </p>
 
         <h2 className="display-md mt-5">
@@ -702,9 +724,7 @@ function Summary({ form, step, confirmation }) {
         <Ornament tone="light" className="my-8" />
 
         <p className="text-xs leading-relaxed text-bone/55">
-          {step < 3
-            ? "Nothing is charged online. We hold your table for fifteen minutes past the booking time."
-            : "A confirmation is on its way to your inbox. Reply to it with any changes."}
+          {t(step < 3 ? copy.summaryNote : copy.summaryDone)}
         </p>
 
         <a
@@ -718,13 +738,15 @@ function Summary({ form, step, confirmation }) {
 
       <div className="mt-6 space-y-2.5 text-xs leading-relaxed text-ink/50">
         <p>{site.address.line1}</p>
-        <p>{site.address.line2}</p>
+        <p>{t(site.address.line2)}</p>
       </div>
     </div>
   );
 }
 
 function Confirmation({ booking, form }) {
+  const t = useT();
+
   return (
     <div className="border border-ink/12 bg-parchment/50 p-8 sm:p-12">
       <motion.div
@@ -736,41 +758,46 @@ function Confirmation({ booking, form }) {
         <Check className="h-6 w-6" strokeWidth={1.5} />
       </motion.div>
 
-      <h2 className="display-md mt-8">Your table is booked.</h2>
+      <h2 className="display-md mt-8">{t(copy.doneTitle)}</h2>
 
       <p className="mt-6 max-w-md text-pretty leading-relaxed text-ink/70">
-        Thank you, {form.firstName}. We have you for{" "}
+        {t(copy.doneThanks)}, {form.firstName}. {t(copy.doneWeHaveYou)}{" "}
         <strong className="font-normal text-ink">
-          {form.partySize >= 9 ? "nine or more" : form.partySize}
+          {form.partySize >= 9 ? t(copy.doneNineOrMore) : form.partySize}
         </strong>{" "}
-        on{" "}
-        <strong className="font-normal text-ink">{formatLongDate(form.date)}</strong> at{" "}
-        <strong className="font-normal text-ink">{form.time}</strong>. A confirmation
-        has gone to {form.email}.
+        {t(copy.doneOn)}{" "}
+        <strong className="font-normal text-ink">{formatLongDate(form.date)}</strong>{" "}
+        {t(copy.doneAt)} <strong className="font-normal text-ink">{form.time}</strong>.{" "}
+        {t(copy.doneSentTo)} {form.email}.
       </p>
 
       <dl className="mt-10 grid gap-6 border-t border-ink/12 pt-8 sm:grid-cols-3">
         <div>
           <dt className="text-[0.58rem] uppercase tracking-[0.24em] text-ink/45">
-            Reference
+            {t(copy.reference)}
           </dt>
           <dd className="mt-2 font-display text-xl">{booking.reference}</dd>
         </div>
         <div>
-          <dt className="text-[0.58rem] uppercase tracking-[0.24em] text-ink/45">Seating</dt>
+          <dt className="text-[0.58rem] uppercase tracking-[0.24em] text-ink/45">{t(copy.seating)}</dt>
           <dd className="mt-2 font-display text-xl">
-            {SEATINGS.find((option) => option.value === form.seating)?.label}
+            {t(SEATINGS.find((option) => option.value === form.seating)?.label)}
           </dd>
         </div>
         <div>
-          <dt className="text-[0.58rem] uppercase tracking-[0.24em] text-ink/45">Occasion</dt>
-          <dd className="mt-2 font-display text-xl">{form.occasion}</dd>
+          <dt className="text-[0.58rem] uppercase tracking-[0.24em] text-ink/45">{t(copy.occasion)}</dt>
+          <dd className="mt-2 font-display text-xl">
+            {t(OCCASIONS.find((entry) => entry.key === form.occasion)?.label)}
+          </dd>
         </div>
       </dl>
 
       <div className="mt-10 flex flex-wrap gap-4">
-        <Button to="/menu" variant="primary">
-          Read this week's menu
+        <Button to="/reservations/manage" variant="primary">
+          {t(copy.manageThis)}
+        </Button>
+        <Button to="/menu" variant="outlineDark">
+          {t(copy.readMenu)}
         </Button>
         <Button
           href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
@@ -780,9 +807,13 @@ function Confirmation({ booking, form }) {
           rel="noreferrer"
           variant="outlineDark"
         >
-          Directions
+          {t(ui.directions)}
         </Button>
       </div>
+
+      <p className="mt-7 text-sm text-ink/55">
+        {t(copy.keepReference)}
+      </p>
     </div>
   );
 }
@@ -790,18 +821,19 @@ function Confirmation({ booking, form }) {
 /* ── FAQs ───────────────────────────────────────────────────────────────── */
 
 function FaqSection() {
+  const t = useT();
+
   return (
     <section className="bg-parchment py-20 sm:py-24 lg:py-28">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-4">
             <div className="text-claret">
-              <Eyebrow>Before you come</Eyebrow>
+              <Eyebrow>{t(copy.faqEyebrow)}</Eyebrow>
             </div>
-            <h2 className="display-md mt-6">Things people ask</h2>
+            <h2 className="display-md mt-6">{t(copy.faqTitle)}</h2>
             <p className="mt-6 max-w-sm text-sm leading-relaxed text-ink/65">
-              Anything not covered here — call the restaurant. Somebody who works the
-              floor will pick up.
+              {t(copy.faqLead)}
             </p>
           </div>
 

@@ -5,6 +5,9 @@
   <url><loc>https://parmer.restaurant/reservations</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://parmer.restaurant/private-dining</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://parmer.restaurant/gallery</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://parmer.restaurant/gift-cards</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://parmer.restaurant/reservations/manage</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://parmer.restaurant/legal</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://parmer.restaurant/story</loc><changefreq>yearly</changefreq><priority>0.6</priority></url>
   <url><loc>https://parmer.restaurant/contact</loc><changefreq>yearly</changefreq><priority>0.6</priority></url>
 </urlset>

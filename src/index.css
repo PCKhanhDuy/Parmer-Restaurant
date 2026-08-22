@@ -5,6 +5,9 @@
    Palette: warm ink & bone, with claret as the single loud voice
    and brass reserved for hairlines, rules and small marks.
    ───────────────────────────────────────────────────────────── */
+/* Jost has no Vietnamese subset — every accented vowel in U+1EA0–1EF1 fell back
+   to a system face, so bilingual body copy rendered in two different fonts.
+   Be Vietnam Pro is geometric in the same spirit and covers the language fully. */
 @theme {
   --color-coal: #0b0a08;
   --color-ink: #14120f;
@@ -23,7 +26,7 @@
   --color-sage: #6c7863;
 
   --font-display: "Fraunces", ui-serif, Georgia, "Times New Roman", serif;
-  --font-sans: "Jost", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, sans-serif;
 
   --animate-marquee: marquee 46s linear infinite;
   --animate-marquee-rev: marquee-rev 46s linear infinite;
@@ -66,7 +69,7 @@
     background-color: var(--color-bone);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-weight: 350;
+    font-weight: 300;
     font-synthesis-weight: none;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

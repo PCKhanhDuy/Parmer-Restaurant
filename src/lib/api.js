@@ -10,11 +10,13 @@ import { menuCategories, tastingMenu } from "../data/menu";
  * running supabase/schema.sql.
  */
 
-const LOCAL_RESERVATIONS_KEY = "parmer.reservations";
+export const LOCAL_RESERVATIONS_KEY = "parmer.reservations";
+export const LOCAL_ENQUIRIES_KEY = "parmer.enquiries";
+export const LOCAL_SUBSCRIBERS_KEY = "parmer.subscribers";
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-function readLocal(key, fallback) {
+export function readLocal(key, fallback) {
   try {
     const raw = window.localStorage.getItem(key);
     return raw ? JSON.parse(raw) : fallback;
@@ -23,7 +25,7 @@ function readLocal(key, fallback) {
   }
 }
 
-function writeLocal(key, value) {
+export function writeLocal(key, value) {
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
   } catch {
@@ -79,9 +81,12 @@ export async function getTastingMenu() {
 /* ── Availability ──────────────────────────────────────────────────────── */
 
 export const SERVICES = {
-  lunch: { label: "Lunch", slots: ["11:30", "12:00", "12:30", "13:00", "13:30"] },
+  lunch: {
+    label: { en: "Lunch", vi: "Bữa trưa" },
+    slots: ["11:30", "12:00", "12:30", "13:00", "13:30"],
+  },
   dinner: {
-    label: "Dinner",
+    label: { en: "Dinner", vi: "Bữa tối" },
     slots: ["18:00", "18:30", "19:00", "19:30", "20:00", "20:30", "21:00", "21:30"],
   },
 };
@@ -193,7 +198,14 @@ export async function sendEnquiry(input) {
 
   if (!isSupabaseConfigured) {
     await delay(800);
-    return { ...record, id: makeReference() };
+    const saved = {
+      ...record,
+      id: makeReference(),
+      handled: false,
+      created_at: new Date().toISOString(),
+    };
+    writeLocal(LOCAL_ENQUIRIES_KEY, [saved, ...readLocal(LOCAL_ENQUIRIES_KEY, [])].slice(0, 200));
+    return saved;
   }
 
   const db = await getSupabase();
@@ -207,6 +219,13 @@ export async function subscribe(email) {
 
   if (!isSupabaseConfigured) {
     await delay(700);
+    const all = readLocal(LOCAL_SUBSCRIBERS_KEY, []);
+    if (!all.some((row) => row.email === record.email)) {
+      writeLocal(LOCAL_SUBSCRIBERS_KEY, [
+        { ...record, id: makeReference(), created_at: new Date().toISOString() },
+        ...all,
+      ]);
+    }
     return record;
   }
 
@@ -217,4 +236,61 @@ export async function subscribe(email) {
 
   if (error) throw error;
   return record;
+}
+
+/* ── Managing an existing booking ──────────────────────────────────────── */
+
+/**
+ * Looks a booking up by reference *and* email — both are required, because a
+ * reference alone must never expose a guest's details. With Supabase this runs
+ * through a security-definer RPC rather than a select policy, so the table
+ * itself stays unreadable.
+ */
+export async function lookupReservation(reference, email) {
+  const ref = reference.trim().toUpperCase();
+  const mail = email.trim().toLowerCase();
+
+  if (!isSupabaseConfigured) {
+    await delay(650);
+    const match = readLocal(LOCAL_RESERVATIONS_KEY, []).find(
+      (row) => row.reference === ref && row.email.toLowerCase() === mail
+    );
+    return match ?? null;
+  }
+
+  const db = await getSupabase();
+  const { data, error } = await db.rpc("lookup_reservation", {
+    p_reference: ref,
+    p_email: mail,
+  });
+  if (error) throw error;
+  return data?.[0] ?? null;
+}
+
+export async function cancelReservation(reference, email) {
+  const ref = reference.trim().toUpperCase();
+  const mail = email.trim().toLowerCase();
+
+  if (!isSupabaseConfigured) {
+    await delay(700);
+    const all = readLocal(LOCAL_RESERVATIONS_KEY, []);
+    let cancelled = false;
+    const next = all.map((row) => {
+      if (row.reference === ref && row.email.toLowerCase() === mail) {
+        cancelled = true;
+        return { ...row, status: "cancelled" };
+      }
+      return row;
+    });
+    writeLocal(LOCAL_RESERVATIONS_KEY, next);
+    return cancelled;
+  }
+
+  const db = await getSupabase();
+  const { data, error } = await db.rpc("cancel_reservation", {
+    p_reference: ref,
+    p_email: mail,
+  });
+  if (error) throw error;
+  return Boolean(data);
 }

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { origin, site } from "../data/site";
+import { useI18n } from "./i18n";
 
 /**
  * Route-level <head> management, without pulling in a helmet library.
@@ -30,6 +31,7 @@ function meta(attr, key, content) {
 
 export function usePageMeta(title, description, options = {}) {
   const { image, path, type = "website", jsonLd } = options;
+  const { ogLocale } = useI18n();
   // Callers pass a fresh object literal every render, so depend on the
   // serialised form rather than the identity.
   const jsonLdString = jsonLd ? JSON.stringify(jsonLd) : null;
@@ -47,7 +49,7 @@ export function usePageMeta(title, description, options = {}) {
     meta("property", "og:type", type);
     meta("property", "og:url", url);
     meta("property", "og:image", image);
-    meta("property", "og:locale", "en_US");
+    meta("property", "og:locale", ogLocale);
     meta("name", "twitter:card", image ? "summary_large_image" : "summary");
     meta("name", "twitter:title", title);
     meta("name", "twitter:description", description);
@@ -60,6 +62,23 @@ export function usePageMeta(title, description, options = {}) {
         return el;
       });
       link.setAttribute("href", url);
+
+      // Language is chosen client-side, so the only stable address a crawler
+      // can be pointed at for the other language is the ?lang= form.
+      const alternates = [
+        ["en", `${url}?lang=en`],
+        ["vi", `${url}?lang=vi`],
+        ["x-default", url],
+      ];
+      alternates.forEach(([hreflang, href]) => {
+        const tag = upsert(`link[rel="alternate"][hreflang="${hreflang}"]`, () => {
+          const el = document.createElement("link");
+          el.setAttribute("rel", "alternate");
+          el.setAttribute("hreflang", hreflang);
+          return el;
+        });
+        tag.setAttribute("href", href);
+      });
     }
 
     // Structured data is per-route, so the previous route's block goes first.
@@ -71,5 +90,5 @@ export function usePageMeta(title, description, options = {}) {
       script.textContent = jsonLdString;
       document.head.appendChild(script);
     }
-  }, [title, description, image, path, type, jsonLdString]);
+  }, [title, description, image, path, type, jsonLdString, ogLocale]);
 }

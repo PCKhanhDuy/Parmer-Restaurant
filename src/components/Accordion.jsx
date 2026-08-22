@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { cx } from "../lib/utils";
+import { useT } from "../lib/i18n";
 import { EASE } from "../lib/motion";
 
 /**
@@ -8,6 +9,7 @@ import { EASE } from "../lib/motion";
  * `defaultOpen` of -1 starts fully collapsed.
  */
 export default function Accordion({ items, defaultOpen = 0, tone = "dark" }) {
+  const t = useT();
   const [open, setOpen] = useState(defaultOpen);
 
   const rule = tone === "light" ? "border-bone/15" : "border-ink/12";
@@ -19,7 +21,7 @@ export default function Accordion({ items, defaultOpen = 0, tone = "dark" }) {
       {items.map((item, index) => {
         const isOpen = open === index;
         return (
-          <div key={item.q} className={cx("border-b first:border-t", rule)}>
+          <div key={item.id ?? index} className={cx("border-b first:border-t", rule)}>
             <h3>
               <button
                 type="button"
@@ -27,7 +29,7 @@ export default function Accordion({ items, defaultOpen = 0, tone = "dark" }) {
                 aria-expanded={isOpen}
                 className="flex w-full items-center justify-between gap-6 py-6 text-left"
               >
-                <span className="font-display text-lg sm:text-xl">{item.q}</span>
+                <span className="font-display text-lg sm:text-xl">{t(item.q)}</span>
 
                 {/* The box stays square; only the vertical stroke turns, so the
                     control reads as plus → close rather than as a diamond. */}
@@ -59,7 +61,7 @@ export default function Accordion({ items, defaultOpen = 0, tone = "dark" }) {
                   className="overflow-hidden"
                 >
                   <p className={cx("max-w-2xl pb-7 text-pretty text-sm leading-relaxed", answer)}>
-                    {item.a}
+                    {t(item.a)}
                   </p>
                 </motion.div>
               )}

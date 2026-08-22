@@ -20,7 +20,10 @@ export function getSupabase() {
 
   if (!clientPromise) {
     clientPromise = import("@supabase/supabase-js").then(({ createClient }) =>
-      createClient(url, anonKey, { auth: { persistSession: false } })
+      // Staff sign-in lives in /admin, so the session has to survive a reload.
+      createClient(url, anonKey, {
+        auth: { persistSession: true, autoRefreshToken: true },
+      })
     );
   }
 

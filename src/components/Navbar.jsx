@@ -3,8 +3,11 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, Phone, X } from "lucide-react";
 import Logo from "./Logo";
+import LanguageToggle from "./LanguageToggle";
 import { Button } from "./UI";
 import { nav, site } from "../data/site";
+import { ui } from "../data/copy";
+import { useT } from "../lib/i18n";
 import { cx, useScrollLock, useScrolledPast } from "../lib/utils";
 import { EASE } from "../lib/motion";
 
@@ -12,6 +15,7 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const scrolled = useScrolledPast(48);
   const { pathname } = useLocation();
+  const t = useT();
 
   useScrollLock(open);
   useEffect(() => setOpen(false), [pathname]);
@@ -33,21 +37,18 @@ export default function Navbar() {
             : "border-b border-transparent py-6"
         )}
       >
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-8 px-5 sm:px-8 lg:px-12">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-6 px-5 sm:px-8 lg:px-12">
           <Link
             to="/"
             aria-label={`${site.fullName} — home`}
-            className={cx(
-              "transition-colors duration-500",
-              solid ? "text-ink" : "text-bone"
-            )}
+            className={cx("transition-colors duration-500", solid ? "text-ink" : "text-bone")}
           >
             <Logo markClassName={solid ? "h-8" : "h-9"} />
           </Link>
 
           <nav
             className={cx(
-              "hidden items-center gap-10 lg:flex",
+              "hidden items-center gap-8 xl:flex",
               solid ? "text-ink" : "text-bone"
             )}
           >
@@ -57,11 +58,11 @@ export default function Navbar() {
                   <span
                     data-active={isActive}
                     className={cx(
-                      "link-rule text-[0.72rem] uppercase tracking-[0.24em] transition-opacity",
+                      "link-rule whitespace-nowrap text-[0.72rem] uppercase tracking-[0.2em] transition-opacity",
                       isActive ? "opacity-100" : "opacity-70 hover:opacity-100"
                     )}
                   >
-                    {item.label}
+                    {t(item.label)}
                   </span>
                 )}
               </NavLink>
@@ -69,10 +70,15 @@ export default function Navbar() {
           </nav>
 
           <div className="flex items-center gap-3 sm:gap-5">
+            <LanguageToggle
+              tone={solid ? "dark" : "light"}
+              className="hidden sm:flex"
+            />
+
             <a
               href={`tel:${site.contact.phoneHref}`}
               className={cx(
-                "hidden items-center gap-2 text-[0.72rem] tracking-[0.14em] transition-opacity hover:opacity-100 xl:flex",
+                "hidden items-center gap-2 text-[0.72rem] tracking-[0.14em] transition-opacity hover:opacity-100 2xl:flex",
                 solid ? "text-ink/70" : "text-bone/70"
               )}
             >
@@ -85,16 +91,16 @@ export default function Navbar() {
               variant={solid ? "ink" : "outlineLight"}
               className="hidden px-6 py-3.5 sm:inline-flex"
             >
-              Reserve
+              {t(ui.reserve)}
             </Button>
 
             <button
               type="button"
               onClick={() => setOpen((value) => !value)}
-              aria-label={open ? "Close menu" : "Open menu"}
+              aria-label={open ? t(ui.closeMenu) : t(ui.openMenu)}
               aria-expanded={open}
               className={cx(
-                "grid h-11 w-11 place-items-center border transition-colors duration-500 lg:hidden",
+                "grid h-11 w-11 place-items-center border transition-colors duration-500 xl:hidden",
                 solid ? "border-ink/20 text-ink" : "border-bone/25 text-bone"
               )}
             >
@@ -114,6 +120,9 @@ export default function Navbar() {
 }
 
 function MobileMenu({ open, onClose }) {
+  const t = useT();
+  const items = nav.concat({ label: ui.reservations, to: "/reservations" });
+
   return (
     <AnimatePresence>
       {open && (
@@ -122,7 +131,7 @@ function MobileMenu({ open, onClose }) {
           animate={{ clipPath: "inset(0 0 0% 0)" }}
           exit={{ clipPath: "inset(0 0 100% 0)" }}
           transition={{ duration: 0.7, ease: EASE }}
-          className="grain fixed inset-0 z-40 flex flex-col bg-ink text-bone lg:hidden"
+          className="grain fixed inset-0 z-40 flex flex-col bg-ink text-bone xl:hidden"
         >
           <div className="flex-1 overflow-y-auto px-6 pb-10 pt-28 sm:px-10">
             <motion.ul
@@ -131,7 +140,7 @@ function MobileMenu({ open, onClose }) {
               variants={{ show: { transition: { staggerChildren: 0.07, delayChildren: 0.18 } } }}
               className="flex flex-col"
             >
-              {nav.concat({ label: "Reservations", to: "/reservations" }).map((item, index) => (
+              {items.map((item, index) => (
                 <motion.li
                   key={item.to}
                   variants={{
@@ -149,7 +158,7 @@ function MobileMenu({ open, onClose }) {
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     <span className="font-display text-4xl transition-transform duration-500 group-hover:translate-x-2 sm:text-5xl">
-                      {item.label}
+                      {t(item.label)}
                     </span>
                   </Link>
                 </motion.li>
@@ -162,20 +171,19 @@ function MobileMenu({ open, onClose }) {
               transition={{ delay: 0.55, duration: 0.8 }}
               className="mt-12 space-y-6 text-sm text-bone/60"
             >
+              <LanguageToggle tone="light" />
+
               <div>
-                <p className="eyebrow mb-3 text-brass-2">Find us</p>
+                <p className="eyebrow mb-3 text-brass-2">{t(ui.findUs)}</p>
                 <p>{site.address.line1}</p>
-                <p>{site.address.line2}</p>
+                <p>{t(site.address.line2)}</p>
               </div>
               <div>
-                <p className="eyebrow mb-3 text-brass-2">Speak to us</p>
+                <p className="eyebrow mb-3 text-brass-2">{t(ui.speakToUs)}</p>
                 <a className="link-rule block" href={`tel:${site.contact.phoneHref}`}>
                   {site.contact.phone}
                 </a>
-                <a
-                  className="link-rule mt-1 block"
-                  href={`mailto:${site.contact.reservations}`}
-                >
+                <a className="link-rule mt-1 block" href={`mailto:${site.contact.reservations}`}>
                   {site.contact.reservations}
                 </a>
               </div>

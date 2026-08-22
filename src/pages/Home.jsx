@@ -10,13 +10,16 @@ import ReserveCTA from "../sections/ReserveCTA";
 import { usePageMeta } from "../lib/usePageMeta";
 import { restaurantSchema } from "../lib/seo";
 import { img } from "../data/site";
+import { meta } from "../data/copy";
+import { useI18n } from "../lib/i18n";
 
 export default function Home() {
-  usePageMeta(
-    "Parmer Restaurants — Modern Fine Dining in Saigon",
-    "Forty-eight seats, one hearth, one menu rewritten every Tuesday. Reserve a table at Parmer, District 1, Ho Chi Minh City.",
-    { image: img.heroRoom, path: "/", jsonLd: restaurantSchema }
-  );
+  const { t, locale } = useI18n();
+  usePageMeta(t(meta.home.title), t(meta.home.description), {
+    image: img.heroRoom,
+    path: "/",
+    jsonLd: restaurantSchema(locale),
+  });
 
   return (
     <>
